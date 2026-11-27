@@ -844,6 +844,11 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
 .ws-offline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-md);background:var(--bg-sunken);font-size:.84rem}
 .ws-whatsapp{display:flex;margin:0 0 10px;text-decoration:none}
 .ws-new,.ws-hide{display:block;margin:6px auto 0}
+.ws-number{font-size:3.4rem;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.web-status.is-ready .ws-card{box-shadow:0 0 0 4px var(--brand-gold),0 -10px 40px rgba(0,0,0,.25)}
+.web-status.is-ready .ws-text{font-size:1.25rem;color:var(--brand-green-deep)}
+.ws-notify{display:flex;margin:0 0 10px;background:var(--brand-gold);color:var(--text-on-accent)}
+.ws-note{margin:0 0 12px;font-size:.84rem;color:var(--ink-2)}
 .ws-pill{position:fixed;left:50%;bottom:18px;z-index:70;transform:translateX(-50%);padding:12px 18px;border:0;border-radius:999px;background:var(--brand-green-deep);color:var(--brand-cream);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .ws-pill[hidden]{display:none}
 </style>
@@ -1148,7 +1153,7 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
 <!-- ============ P41 ORDER STATUS (website orders) ============ -->
 <section class="web-status" id="web-status" role="dialog" aria-modal="false" aria-labelledby="ws-number" hidden>
   <div class="ws-card">
-    <p class="ws-kicker">Your order</p>
+    <p class="ws-kicker">Your pickup number</p>
     <h2 class="ws-number" id="ws-number"></h2>
     <ol class="ws-steps" id="ws-steps">
       <li data-step="received">Received</li><li data-step="accepted">Preparing</li><li data-step="ready">Ready</li><li data-step="collected">Collected</li>
@@ -1157,6 +1162,8 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
     <p class="ws-ar" id="ws-ar" lang="ar" dir="rtl"></p>
     <ul class="ws-lines" id="ws-lines"></ul>
     <p class="ws-total"><span>Total · cash on pickup</span><b id="ws-total"></b></p>
+    <button class="send-btn ws-notify" id="ws-notify" type="button" hidden>Notify me when ready</button>
+    <p class="ws-note" id="ws-note" role="status" hidden></p>
     <p class="ws-offline" id="ws-offline" role="status" hidden>Connection lost. Your order was received; this page updates when you are back online.</p>
     <a class="send-btn ws-whatsapp" id="ws-whatsapp" href="#" target="_blank" rel="noopener" hidden>Ask about this order on WhatsApp</a>
     <button class="oc-link ws-new" id="ws-new" type="button" onclick="webStatusClose()" hidden>Start a new order</button>
@@ -2473,6 +2480,7 @@ syncCartUI();
   const PENDING_KEY = 'marinette.weborder.pending.v1'; // the id of the order being sent: { id, sig, at }
   const STATUS_COPY = {
     received: ['Order received — awaiting cashier confirmation', 'طلبك وصل وبانتظار تأكيد الكاشير'],
+    // ready: built with the pickup number (readyCopy below).
     accepted: ['Confirmed — your order is being prepared', 'تم تأكيد طلبك وجاري تحضيره'],
     ready: ['Ready for pickup at the kiosk — pay cash on pickup', 'طلبك جاهز للاستلام من الكشك — الدفع كاش عند الاستلام'],
     collected: ['Collected — thank you!', 'تم الاستلام، شكرًا لك'],
@@ -2571,7 +2579,7 @@ syncCartUI();
     try {
       const r = await rpc('web_order_submit', { p_order_id: pend.id, p_order: { name, phone, note, items, expected_total: expected.toFixed(2) } });
       if (r.ok && r.order_number) {
-        writeJson(ACTIVE_KEY, { id: r.order_id, token: r.token, number: r.order_number, at: Date.now() });
+        writeJson(ACTIVE_KEY, { id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
         writeJson(PENDING_KEY, null);
         Object.keys(cart).forEach(k => delete cart[k]);
         document.getElementById('customer-note').value = '';
@@ -2644,12 +2652,20 @@ syncCartUI();
     if (o) paint(o);
     pollStatus();
   }
+  const readyCopy = label => [`Your order ${label} is ready for pickup at Marinette kiosk.`, `طلبك ${label} جاهز للاستلام من كشك مارينيت`];
+  let lastStatus = null;
   function paint(o) {
     const a = readJson(ACTIVE_KEY) || {};
-    document.getElementById('ws-number').textContent = o.order_number || a.number;
+    const label = o.pickup_label || a.label || '';
+    if (o.pickup_label && a.label !== o.pickup_label) { a.label = o.pickup_label; writeJson(ACTIVE_KEY, a); }
+    // The customer sees the pickup number only (the WEB reference stays internal).
+    document.getElementById('ws-number').textContent = label;
+    document.getElementById('web-status').classList.toggle('is-ready', o.status === 'ready');
+    if (o.status === 'ready' && lastStatus && lastStatus !== 'ready' && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    lastStatus = o.status;
     const order = ['received', 'accepted', 'ready', 'collected'], at = order.indexOf(o.status);
     document.querySelectorAll('#ws-steps li').forEach((li, i) => { li.className = at < 0 ? '' : i < at ? 'done' : i === at ? (o.status === 'collected' ? 'done' : 'now') : ''; });
-    const copy = STATUS_COPY[o.status] || STATUS_COPY.received;
+    const copy = o.status === 'ready' ? readyCopy(label) : (STATUS_COPY[o.status] || STATUS_COPY.received);
     document.getElementById('ws-text').textContent = copy[0];
     document.getElementById('ws-ar').textContent = copy[1];
     document.getElementById('ws-lines').innerHTML = (o.lines || []).map(l => `<li><span>${esc(l.quantity)} × ${esc(l.name)}</span><span>${esc(l.line_total)} EGP</span></li>`).join('');
@@ -2658,10 +2674,12 @@ syncCartUI();
     const ask = (o.status === 'received' && o.waited_seconds >= 600) || o.status === 'rejected' || o.status === 'expired';
     const wa = document.getElementById('ws-whatsapp');
     wa.hidden = !ask;
-    wa.href = 'https://wa.me/' + ORDER_WHATSAPP + '?text=' + encodeURIComponent(`Hello Marinette — status enquiry for my website order ${o.order_number} (this is not a new order).`);
+    wa.href = 'https://wa.me/' + ORDER_WHATSAPP + '?text=' + encodeURIComponent(`Hello Marinette — status enquiry for my website order ${label} (this is not a new order).`);
     const ended = o.status === 'collected' || o.status === 'rejected' || o.status === 'expired';
     document.getElementById('ws-new').hidden = !ended;
-    document.getElementById('ws-pill').textContent = `Order ${o.order_number} · ${copy[0].split(' — ')[0]}`;
+    if (ended) closeNotify();
+    document.getElementById('ws-pill').textContent = o.status === 'ready' ? `${label} · Ready for pickup` : `Order ${label} · ${copy[0].split(' — ')[0]}`;
+    syncNotify(o, ended);
     if (ended) { clearTimeout(statusTimer); a.ended = true; writeJson(ACTIVE_KEY, a); }
   }
   async function pollStatus() {
@@ -2673,11 +2691,70 @@ syncCartUI();
       if (o.ok) paint(o);
       if (o.ok && (o.status === 'collected' || o.status === 'rejected' || o.status === 'expired')) return;
     } catch (e) {
-      document.getElementById('ws-number').textContent = a.number;
+      document.getElementById('ws-number').textContent = a.label || '';
       document.getElementById('ws-offline').hidden = false;
     }
-    statusTimer = setTimeout(pollStatus, 10000);
+    // Live: every 3 s while the page is visible (Ready shows within seconds), 30 s in the background.
+    statusTimer = setTimeout(pollStatus, document.visibilityState === 'visible' ? 3000 : 30000);
   }
+  const refreshNow = () => { const a = readJson(ACTIVE_KEY); if (a && !a.ended) pollStatus(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshNow(); });
+  window.addEventListener('online', refreshNow);
+  window.addEventListener('focus', refreshNow);
+
+  /* ---- "Notify me when ready" (optional Web Push) ----
+     Only where the browser supports it. Without it (or when permission is denied),
+     the live tracking above keeps working. The push carries nothing: the service
+     worker reads this order's status and shows one notification per order. */
+  const pushSupported = () => !!(WEB_ORDERS.vapidPublicKey && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+  function note(text) { const n = document.getElementById('ws-note'); n.hidden = !text; n.textContent = text || ''; }
+  function closeNotify() { document.getElementById('ws-notify').hidden = true; }
+  function syncNotify(o, ended) {
+    const btn = document.getElementById('ws-notify');
+    const a = readJson(ACTIVE_KEY) || {};
+    if (ended || o.status === 'ready' || !pushSupported()) {
+      btn.hidden = true;
+      if (!ended && o.status !== 'ready' && !pushSupported()) note('This page updates by itself — keep it open to see when your order is ready.');
+      return;
+    }
+    if (a.push === 'on') { btn.hidden = true; note('We will notify you on this device when your order is ready.'); return; }
+    if (Notification.permission === 'denied') { btn.hidden = true; note('Notifications are blocked on this device — this page still updates by itself.'); return; }
+    btn.hidden = false;
+  }
+  const keyBytes = b64 => { const s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  function idbPut(value) {
+    return new Promise((ok, fail) => {
+      const r = indexedDB.open('marinette-web-orders', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onerror = () => fail(r.error);
+      r.onsuccess = () => { const tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(value, 'active'); tx.oncomplete = () => ok(); tx.onerror = () => fail(tx.error); };
+    });
+  }
+  async function enableNotify() {
+    const btn = document.getElementById('ws-notify');
+    const a = readJson(ACTIVE_KEY); if (!a) return;
+    btn.disabled = true;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') { btn.hidden = true; note('Notifications are off — this page still updates by itself.'); return; }
+      const reg = await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      // What the service worker needs to read this order's status (on this device only).
+      await idbPut({ id: a.id, token: a.token, label: a.label, url: WEB_ORDERS.url, key: WEB_ORDERS.key });
+      const sub = (await reg.pushManager.getSubscription())
+        || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(WEB_ORDERS.vapidPublicKey) });
+      const r = await rpc('web_order_push_subscribe', { p_order_id: a.id, p_token: a.token, p_endpoint: sub.endpoint });
+      if (!r.ok) throw new Error(r.error);
+      a.push = 'on'; writeJson(ACTIVE_KEY, a);
+      btn.hidden = true;
+      note('We will notify you on this device when your order is ready.');
+    } catch (e) {
+      btn.hidden = true;
+      note('Notifications are not available on this device — this page still updates by itself.');
+      document.getElementById('ws-note').dataset.reason = String(e && e.message || e).slice(0, 200);
+    } finally { btn.disabled = false; }
+  }
+  document.getElementById('ws-notify').addEventListener('click', enableNotify);
   window.webStatusShow = () => showStatus();
   window.webStatusHide = () => { document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = false; };
   window.webStatusClose = () => { writeJson(ACTIVE_KEY, null); clearTimeout(statusTimer); document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = true; };
