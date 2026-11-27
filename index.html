@@ -22,7 +22,11 @@ gtag('config', 'G-2PDLXGQN6C');
            kiosk announcement is shown. The ordering code below stays intact.
    false = normal ordering (cart, kiosk pickup, WhatsApp checkout) comes back and
            the announcement disappears. Nothing else needs to change. */
-const MENU_ONLY_MODE = true;
+/* P41 website orders (cash on pickup): on only where window.MARINETTE_WEB_ORDERS is
+   provided before this script ({ url, key, turnstileSiteKey, challengeUrl }). Without it
+   the site is exactly the menu-only mode above. */
+const WEB_ORDERS = window.MARINETTE_WEB_ORDERS || null;
+const MENU_ONLY_MODE = !WEB_ORDERS;
 document.documentElement.classList.add('js');
 if (MENU_ONLY_MODE) document.documentElement.classList.add('menu-only');
 </script>
@@ -812,6 +816,36 @@ html.menu-only .pcard--row .pcard-text{padding-inline-end:0}
 html.menu-only .pd-info{padding-bottom:var(--s6)}
 html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
 
+
+/* ===== P41 website orders ===== */
+.pcard-kiosk{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.web-note,.web-review{margin:0 0 12px;padding:12px 14px;border-radius:var(--r-md);font-size:.86rem;line-height:1.45}
+.web-note{background:var(--bg-sunken);color:var(--ink-2);border:1px solid var(--border)}
+.web-review{background:var(--field-bg);border:1px solid var(--brand-gold);color:var(--ink)}
+.web-review ul{margin:8px 0;padding:0;list-style:none}
+.web-review li{display:flex;justify-content:space-between;gap:8px}
+.web-review s{color:var(--muted)}
+.web-turnstile{display:flex;justify-content:center;margin:0 0 12px}
+.web-status{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.web-status[hidden]{display:none}
+.ws-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:24px 20px 28px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:768px){.web-status{align-items:center}.ws-card{border-radius:20px}}
+.ws-kicker{font-size:.66rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-ink)}
+.ws-number{margin-top:4px;font-family:var(--serif);font-size:2rem;font-weight:600;color:var(--display)}
+.ws-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 14px;padding:0;list-style:none;counter-reset:ws}
+.ws-steps li{position:relative;padding-top:12px;font-size:.7rem;font-weight:600;color:var(--muted);text-align:center;border-top:4px solid var(--border)}
+.ws-steps li.done{color:var(--ink);border-top-color:var(--brand-green-deep)}
+.ws-steps li.now{color:var(--ink);border-top-color:var(--brand-gold)}
+.ws-text{font-weight:700;font-size:1.05rem;color:var(--ink)}
+.ws-ar{margin-top:2px;color:var(--ink-2)}
+.ws-lines{margin:14px 0 6px;padding:0;list-style:none;font-size:.88rem}
+.ws-lines li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)}
+.ws-total{display:flex;justify-content:space-between;margin:8px 0 16px;font-size:.95rem}
+.ws-offline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-md);background:var(--bg-sunken);font-size:.84rem}
+.ws-whatsapp{display:flex;margin:0 0 10px;text-decoration:none}
+.ws-new,.ws-hide{display:block;margin:6px auto 0}
+.ws-pill{position:fixed;left:50%;bottom:18px;z-index:70;transform:translateX(-50%);padding:12px 18px;border:0;border-radius:999px;background:var(--brand-green-deep);color:var(--brand-cream);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ws-pill[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1091,6 +1125,9 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
   </div>
   <div class="drawer-foot">
     <div class="total-box"><span>Total</span><span id="cart-total">0 EGP</span></div>
+    <div class="web-note" id="web-pause" role="status" hidden></div>
+    <div class="web-review" id="web-review" role="alert" hidden></div>
+    <div class="web-turnstile" id="web-turnstile" hidden></div>
     <button class="send-btn" id="send-btn" type="button" onclick="sendOrder()"><span id="send-label">Confirm Order on WhatsApp</span>
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
     </button>
@@ -1107,6 +1144,26 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
     </div>
   </div>
 </aside>
+
+<!-- ============ P41 ORDER STATUS (website orders) ============ -->
+<section class="web-status" id="web-status" role="dialog" aria-modal="false" aria-labelledby="ws-number" hidden>
+  <div class="ws-card">
+    <p class="ws-kicker">Your order</p>
+    <h2 class="ws-number" id="ws-number"></h2>
+    <ol class="ws-steps" id="ws-steps">
+      <li data-step="received">Received</li><li data-step="accepted">Preparing</li><li data-step="ready">Ready</li><li data-step="collected">Collected</li>
+    </ol>
+    <p class="ws-text" id="ws-text"></p>
+    <p class="ws-ar" id="ws-ar" lang="ar" dir="rtl"></p>
+    <ul class="ws-lines" id="ws-lines"></ul>
+    <p class="ws-total"><span>Total · cash on pickup</span><b id="ws-total"></b></p>
+    <p class="ws-offline" id="ws-offline" role="status" hidden>Connection lost. Your order was received; this page updates when you are back online.</p>
+    <a class="send-btn ws-whatsapp" id="ws-whatsapp" href="#" target="_blank" rel="noopener" hidden>Ask about this order on WhatsApp</a>
+    <button class="oc-link ws-new" id="ws-new" type="button" onclick="webStatusClose()" hidden>Start a new order</button>
+    <button class="oc-link ws-hide" id="ws-hide" type="button" onclick="webStatusHide()">Back to the menu</button>
+  </div>
+</section>
+<button class="ws-pill" id="ws-pill" type="button" onclick="webStatusShow()" hidden></button>
 
 <!-- ============ MORE SHEET (mobile) ============ -->
 <div class="backdrop" id="more-backdrop" onclick="toggleMore(false)"></div>
@@ -1381,6 +1438,9 @@ const PRICE_PENDING = 'Price coming soon';
 function detailImageOf(p) { return p.detailImage || p.image; }
 function ingredientsText(p) { return p.ingredients && p.ingredients.length ? p.ingredients.join(' • ') : ''; }
 function isPriced(p) { return !!p && typeof p.price === 'number' && isFinite(p.price) && p.price > 0; }
+/* P41: with website orders, an item can be ordered only when the POS confirmed it
+   (mapped, available, priced by the POS). Others stay visible, for viewing only. */
+function canOrder(p) { return isPriced(p) && (!WEB_ORDERS || p.webOrderable === true); }
 function priceText(p) { return isPriced(p) ? money(p.price) : PRICE_PENDING; }
 const visibleCategories = categories.filter(c => !c.hidden);
 function categoryLabel(key) {
@@ -1445,6 +1505,7 @@ function productCardHTML(p, opts) {
   const title = fc ? fc.title : p.name;
   const price = fc ? (fc.from !== null ? 'From ' + money(fc.from) : PRICE_PENDING) : priceText(p);
   const priced = fc ? fc.from !== null : isPriced(p);
+  const orderable = fc ? fc.anyOrderable !== false && priced : canOrder(p);
   return `
     <article class="pcard pcard--${variant}${opts.reveal ? ' reveal' : ''}" data-product-id="${p.id}" style="--i:${(opts.index || 0) % 4}">
       <div class="pcard-media" data-detail>${mediaHTML(p, null, variant)}</div>
@@ -1459,7 +1520,7 @@ function productCardHTML(p, opts) {
         </div>
         <div class="pcard-foot">
           <span class="pcard-price${priced ? '' : ' is-pending'}">${esc(price)}</span>
-          ${!priced ? '' : fc ? chooseControlHTML(p, title) : addControlHTML(p, opts.idPrefix)}
+          ${!priced ? '' : !orderable ? '<span class="pcard-kiosk">At the kiosk</span>' : fc ? chooseControlHTML(p, title) : addControlHTML(p, opts.idPrefix)}
         </div>
       </div>
     </article>`;
@@ -1608,7 +1669,7 @@ function changeQty(id, delta) {
   if (MENU_ONLY_MODE) return;                // ordering paused: the saved cart is left as it is
   // Only real, priced products can enter the cart (blocks unpriced items
   // and unknown ids from every entry point: cards, detail sheet, console).
-  if (delta > 0 && !isPriced(products.find(p => p.id === id))) return;
+  if (delta > 0 && !canOrder(products.find(p => p.id === id))) return;
   if (checkoutBusy) hideOrderConfirm();
   const current = cart[id] || 0;
   const next = Math.max(0, current + delta);
@@ -1638,7 +1699,7 @@ function renderCart() {
   const container = document.getElementById('cart-items');
   container.innerHTML = '';
 
-  Object.keys(cart).forEach(id => { if (!isPriced(products.find(p => p.id === id))) delete cart[id]; });
+  Object.keys(cart).forEach(id => { if (!canOrder(products.find(p => p.id === id))) delete cart[id]; });
   products.forEach(p => {
     const qty = cart[p.id] || 0;
     setQtyDisplays(p.id, qty);
@@ -1708,7 +1769,7 @@ function loadCart() {
     }
     Object.keys(d.items).forEach(id => {
       const p = products.find(x => x.id === id), q = Math.floor(Number(d.items[id]));
-      if (isPriced(p) && q >= 1) cart[id] = Math.min(q, 999); else dropped++;
+      if (canOrder(p) && q >= 1) cart[id] = Math.min(q, 999); else dropped++;
     });
     const o = d.order;
     if (o && ORDER_REF_RE.test(o.ref) && typeof o.sig === 'string' && Date.now() - o.at < ORDER_RETRY_WINDOW) pendingOrder = { ref: o.ref, at: o.at, sig: o.sig };
@@ -1923,10 +1984,11 @@ function retryWhatsApp(e) {
 }
 
 function sendOrder() {
+  if (WEB_ORDERS) return webSubmit();                          // P41: straight to the kiosk
   if (MENU_ONLY_MODE || checkoutBusy) return;                  // already handing an order to WhatsApp
   if (fulfillment === 'delivery' && !DELIVERY_ENABLED) setFulfillment('pickup');
 
-  const chosen = products.filter(p => cart[p.id] && isPriced(p));
+  const chosen = products.filter(p => cart[p.id] && canOrder(p));
   if (chosen.length === 0) {
     alert('Your cart is empty. Please add some items first.');
     return;
@@ -2113,7 +2175,7 @@ let pdId = null, pdQty = 1;
 function pdRefresh() {
   const p = products.find(x => x.id === pdId);
   if (!p) return;
-  const priced = isPriced(p);
+  const priced = canOrder(p);
   document.getElementById('pd-qty').textContent = pdQty;
   document.querySelector('#pdetail .pd-qty').hidden = !priced;
   const add = document.getElementById('pd-add');
@@ -2121,7 +2183,7 @@ function pdRefresh() {
   add.disabled = !priced;
   add.innerHTML = priced
     ? `Add to Cart <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg> ${money(p.price * pdQty)}`
-    : PRICE_PENDING;
+    : isPriced(p) ? 'Order at the kiosk' : PRICE_PENDING;
 }
 /* Fills the sheet's text for product p (shared by openProduct and flavor changes). */
 function pdShow(p) {
@@ -2197,7 +2259,7 @@ function pdStep(delta) { pdQty = Math.min(99, Math.max(1, pdQty + delta)); pdRef
 function pdAdd() {
   if (MENU_ONLY_MODE) return;
   const p = products.find(x => x.id === pdId);
-  if (!pdId || !isPriced(p)) return;
+  if (!pdId || !canOrder(p)) return;
   const add = document.getElementById('pd-add');
   if (add.dataset.busy) return; // ignore a double-tap on the same selection
   changeQty(pdId, pdQty);
@@ -2396,6 +2458,244 @@ syncCartUI();
   } else {
     reveals.forEach(el => el.classList.add('in'));
   }
+})();
+</script>
+
+<script>
+/* ============ P41 · Website orders (cash on pickup) ============
+   Talks to the POS server only (never to the kiosk PC):
+   web_menu (POS prices + availability) · web_ordering_status (can the kiosk receive now)
+   web_order_submit (idempotent on the order id) · web_order_status (needs the token).
+   Retries always reuse the same order id, so a lost answer never creates a second order. */
+(function () {
+  if (!WEB_ORDERS) return;
+  const ACTIVE_KEY = 'marinette.weborder.active.v1';   // the submitted order: { id, token, number, at }
+  const PENDING_KEY = 'marinette.weborder.pending.v1'; // the id of the order being sent: { id, sig, at }
+  const STATUS_COPY = {
+    received: ['Order received — awaiting cashier confirmation', 'طلبك وصل وبانتظار تأكيد الكاشير'],
+    accepted: ['Confirmed — your order is being prepared', 'تم تأكيد طلبك وجاري تحضيره'],
+    ready: ['Ready for pickup at the kiosk — pay cash on pickup', 'طلبك جاهز للاستلام من الكشك — الدفع كاش عند الاستلام'],
+    collected: ['Collected — thank you!', 'تم الاستلام، شكرًا لك'],
+    rejected: ['The kiosk could not accept this order', 'تعذّر قبول الطلب من الكشك'],
+    expired: ['Not confirmed in time — please order again', 'لم يتم تأكيد الطلب في الوقت المحدد'],
+  };
+  const PAUSED = {
+    kiosk_offline: 'Online ordering is paused right now (the kiosk is offline). Your cart is saved — order at the kiosk or on WhatsApp.',
+    no_open_shift: 'Online ordering opens when the kiosk opens. Your cart is saved.',
+    ordering_off: 'Online ordering is paused right now. Your cart is saved.',
+  };
+  let menuLoaded = false, open = false, statusTimer = 0, pauseTimer = 0, sending = false;
+
+  const store = () => { try { return window.localStorage; } catch (e) { return null; } };
+  const readJson = k => { try { return JSON.parse((store() || {}).getItem ? store().getItem(k) || 'null' : 'null'); } catch (e) { return null; } };
+  const writeJson = (k, v) => { try { const ls = store(); if (ls) v === null ? ls.removeItem(k) : ls.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+
+  async function rpc(fn, args) {
+    const headers = { 'Content-Type': 'application/json', apikey: WEB_ORDERS.key };
+    if (/^eyJ/.test(WEB_ORDERS.key)) headers.Authorization = 'Bearer ' + WEB_ORDERS.key;
+    const res = await fetch(WEB_ORDERS.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  /* Prices and availability from the POS; unmapped items stay for viewing only. */
+  async function loadMenu() {
+    try {
+      const m = await rpc('web_menu', {});
+      const bySlug = {};
+      (m.items || []).forEach(i => { bySlug[i.slug] = i; });
+      products.forEach(p => {
+        const i = bySlug[p.id];
+        p.webOrderable = !!(i && i.orderable);
+        if (p.webOrderable) p.price = Number(i.price);
+      });
+      menuLoaded = true;
+      renderMenu();
+      renderCart();
+      applyOrdering(m.ordering);
+    } catch (e) {
+      products.forEach(p => { p.webOrderable = false; });
+      applyOrdering({ open: false, reason: 'kiosk_offline' });
+    }
+  }
+
+  function applyOrdering(state) {
+    open = !!(state && state.open);
+    const note = document.getElementById('web-pause');
+    note.hidden = open;
+    note.textContent = open ? '' : (PAUSED[state && state.reason] || PAUSED.ordering_off);
+    syncSend();
+  }
+  async function checkOrdering() {
+    try { applyOrdering(await rpc('web_ordering_status', {})); }
+    catch (e) { applyOrdering({ open: false, reason: 'kiosk_offline' }); }
+  }
+  function syncSend() {
+    const b = document.getElementById('send-btn');
+    const label = document.getElementById('send-label');
+    b.disabled = sending || !open || !menuLoaded;
+    label.textContent = sending ? 'Sending your order…' : 'Send order to the kiosk · cash on pickup';
+  }
+
+  /* Cash on pickup only in this phase. */
+  function cashOnly() {
+    const insta = document.querySelector('#pay-menu [data-pay="instapay"]');
+    if (insta) insta.hidden = true;
+    if (typeof setPayment === 'function') { try { setPayment('cash'); } catch (e) {} }
+    const trig = document.getElementById('pay-trigger');
+    if (trig) trig.focus && document.activeElement === trig && trig.blur();
+  }
+
+  function cartSig(items, name, phone, note) { return JSON.stringify([items, name, phone, note]); }
+
+  async function webSubmit() {
+    if (sending) return;
+    const chosen = products.filter(p => cart[p.id] && canOrder(p));
+    if (!chosen.length) { alert('Your cart is empty. Please add some items first.'); return; }
+    const name = cleanText(document.getElementById('customer-name').value, 60);
+    const phone = normalizeEgMobile(document.getElementById('customer-phone').value);
+    const note = cleanText(document.getElementById('customer-note').value, 300);
+    setFieldError('customer-name', name.length >= 2 ? '' : 'Please enter your name.');
+    setFieldError('customer-phone', phone ? '' : 'Please enter a valid Egyptian mobile number, e.g. 010 1234 5678.');
+    if (name.length < 2 || !phone) return;
+    const items = chosen.map(p => ({ slug: p.id, quantity: cart[p.id] }));
+    const expected = chosen.reduce((s, p) => s + p.price * cart[p.id], 0);
+    // One id per cart + details: every retry (lost answer, reload) resends the same id.
+    const sig = cartSig(items, name, phone, note);
+    let pend = readJson(PENDING_KEY);
+    if (!pend || pend.sig !== sig || Date.now() - pend.at > 2 * 3600e3) { pend = { id: uuid(), sig, at: Date.now() }; writeJson(PENDING_KEY, pend); }
+    sending = true; syncSend();
+    document.getElementById('web-review').hidden = true;
+    try {
+      const r = await rpc('web_order_submit', { p_order_id: pend.id, p_order: { name, phone, note, items, expected_total: expected.toFixed(2) } });
+      if (r.ok && r.order_number) {
+        writeJson(ACTIVE_KEY, { id: r.order_id, token: r.token, number: r.order_number, at: Date.now() });
+        writeJson(PENDING_KEY, null);
+        Object.keys(cart).forEach(k => delete cart[k]);
+        document.getElementById('customer-note').value = '';
+        renderCart();
+        toggleCart(false);
+        showStatus(r);
+        return;
+      }
+      handleRefusal(r, pend);
+    } catch (e) {
+      const rv = document.getElementById('web-review');
+      rv.hidden = false;
+      rv.textContent = 'We could not confirm that your order was sent (connection problem). Tap Send again — it will not be ordered twice.';
+    } finally {
+      sending = false; syncSend();
+    }
+  }
+
+  function handleRefusal(r, pend) {
+    const rv = document.getElementById('web-review');
+    rv.hidden = false;
+    switch (r.error) {
+      case 'price_changed': {
+        const byslug = {}; (r.lines || []).forEach(l => { byslug[l.slug] = l; });
+        const rows = products.filter(p => cart[p.id] && byslug[p.id]).map(p => {
+          const l = byslug[p.id], old = p.price;
+          p.price = Number(l.unit_price);
+          return `<li><span>${esc(p.name)} × ${l.quantity}</span><span>${old !== p.price ? `<s>${esc(old * l.quantity)}</s> ` : ''}${esc(l.line_total)} EGP</span></li>`;
+        }).join('');
+        rv.innerHTML = `<b>A price changed since you opened the menu.</b><ul>${rows}</ul>New total: <b>${esc(r.total)} EGP</b>. Tap Send to confirm the new total.`;
+        renderMenu(); renderCart();
+        return;
+      }
+      case 'challenge_required': rv.textContent = 'Please confirm you are not a robot, then tap Send again.'; showChallenge(pend.id); return;
+      case 'ordering_closed': rv.hidden = true; applyOrdering({ open: false, reason: r.reason }); return;
+      case 'item_unavailable': rv.textContent = 'An item in your cart is no longer available online. Please remove it or order at the kiosk.'; loadMenu(); return;
+      case 'too_many_open_orders': rv.textContent = 'You already have two open orders. Please collect them first or ask at the kiosk.'; return;
+      case 'rate_limited': rv.textContent = 'Too many attempts. Please wait a little or order at the kiosk.'; return;
+      case 'conflict': writeJson(PENDING_KEY, null); rv.textContent = 'Your order changed while it was being sent. Please tap Send again.'; return;
+      default: rv.textContent = 'Please check your details and try again.';
+    }
+  }
+
+  /* Risk-based Turnstile: only when the server asks for it. */
+  function showChallenge(orderId) {
+    const box = document.getElementById('web-turnstile');
+    box.hidden = false; box.innerHTML = '';
+    const render = () => window.turnstile.render(box, {
+      sitekey: WEB_ORDERS.turnstileSiteKey,
+      callback: async token => {
+        try {
+          const res = await fetch(WEB_ORDERS.challengeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: WEB_ORDERS.key }, body: JSON.stringify({ order_id: orderId, token }) });
+          if (!res.ok) throw new Error();
+          box.hidden = true;
+          document.getElementById('web-review').textContent = 'Thank you. Tap Send to send your order.';
+        } catch (e) { document.getElementById('web-review').textContent = 'The check failed. Please try again.'; }
+      },
+    });
+    if (window.turnstile) return render();
+    const sc = document.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    sc.async = true; sc.onload = render; document.head.appendChild(sc);
+  }
+
+  /* ---- Order status ---- */
+  function showStatus(o) {
+    const a = readJson(ACTIVE_KEY); if (!a) return;
+    document.getElementById('web-status').hidden = false;
+    document.getElementById('ws-pill').hidden = true;
+    if (o) paint(o);
+    pollStatus();
+  }
+  function paint(o) {
+    const a = readJson(ACTIVE_KEY) || {};
+    document.getElementById('ws-number').textContent = o.order_number || a.number;
+    const order = ['received', 'accepted', 'ready', 'collected'], at = order.indexOf(o.status);
+    document.querySelectorAll('#ws-steps li').forEach((li, i) => { li.className = at < 0 ? '' : i < at ? 'done' : i === at ? (o.status === 'collected' ? 'done' : 'now') : ''; });
+    const copy = STATUS_COPY[o.status] || STATUS_COPY.received;
+    document.getElementById('ws-text').textContent = copy[0];
+    document.getElementById('ws-ar').textContent = copy[1];
+    document.getElementById('ws-lines').innerHTML = (o.lines || []).map(l => `<li><span>${esc(l.quantity)} × ${esc(l.name)}</span><span>${esc(l.line_total)} EGP</span></li>`).join('');
+    document.getElementById('ws-total').textContent = o.total + ' EGP';
+    // After 10 minutes without confirmation (or if the kiosk could not accept it): a status enquiry, same number.
+    const ask = (o.status === 'received' && o.waited_seconds >= 600) || o.status === 'rejected' || o.status === 'expired';
+    const wa = document.getElementById('ws-whatsapp');
+    wa.hidden = !ask;
+    wa.href = 'https://wa.me/' + ORDER_WHATSAPP + '?text=' + encodeURIComponent(`Hello Marinette — status enquiry for my website order ${o.order_number} (this is not a new order).`);
+    const ended = o.status === 'collected' || o.status === 'rejected' || o.status === 'expired';
+    document.getElementById('ws-new').hidden = !ended;
+    document.getElementById('ws-pill').textContent = `Order ${o.order_number} · ${copy[0].split(' — ')[0]}`;
+    if (ended) { clearTimeout(statusTimer); a.ended = true; writeJson(ACTIVE_KEY, a); }
+  }
+  async function pollStatus() {
+    clearTimeout(statusTimer);
+    const a = readJson(ACTIVE_KEY); if (!a) return;
+    try {
+      const o = await rpc('web_order_status', { p_order_id: a.id, p_token: a.token });
+      document.getElementById('ws-offline').hidden = true;
+      if (o.ok) paint(o);
+      if (o.ok && (o.status === 'collected' || o.status === 'rejected' || o.status === 'expired')) return;
+    } catch (e) {
+      document.getElementById('ws-number').textContent = a.number;
+      document.getElementById('ws-offline').hidden = false;
+    }
+    statusTimer = setTimeout(pollStatus, 10000);
+  }
+  window.webStatusShow = () => showStatus();
+  window.webStatusHide = () => { document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = false; };
+  window.webStatusClose = () => { writeJson(ACTIVE_KEY, null); clearTimeout(statusTimer); document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = true; };
+  window.webSubmit = webSubmit;
+
+  document.documentElement.classList.remove('menu-only');
+  cashOnly();
+  syncSend();
+  loadMenu();
+  // While the cart is open, the kiosk state is re-checked every 30 s.
+  const drawer = document.getElementById('cart-drawer');
+  new MutationObserver(() => {
+    clearInterval(pauseTimer);
+    if (drawer.classList.contains('open')) { checkOrdering(); pauseTimer = setInterval(checkOrdering, 30000); }
+  }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+  // A submitted order keeps its number across reloads.
+  const a = readJson(ACTIVE_KEY);
+  if (a && !a.ended && Date.now() - a.at < 24 * 3600e3) showStatus();
 })();
 </script>
 </body>
