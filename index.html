@@ -851,6 +851,9 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
 .ws-note{margin:0 0 12px;font-size:.84rem;color:var(--ink-2)}
 .ws-pill{position:fixed;left:50%;bottom:18px;z-index:70;transform:translateX(-50%);padding:12px 18px;border:0;border-radius:999px;background:var(--brand-green-deep);color:var(--brand-cream);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .ws-pill[hidden]{display:none}
+.ws-others{margin:4px 0 8px;font-size:.84rem;color:var(--ink-2);text-align:center}
+.ws-others[hidden]{display:none}
+.ws-others button{margin:6px 4px 0;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1166,6 +1169,7 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
     <p class="ws-note" id="ws-note" role="status" hidden></p>
     <p class="ws-offline" id="ws-offline" role="status" hidden>Connection lost. Your order was received; this page updates when you are back online.</p>
     <a class="send-btn ws-whatsapp" id="ws-whatsapp" href="#" target="_blank" rel="noopener" hidden>Ask about this order on WhatsApp</a>
+    <div class="ws-others" id="ws-others" hidden></div>
     <button class="oc-link ws-new" id="ws-new" type="button" onclick="webStatusClose()" hidden>Start a new order</button>
     <button class="oc-link ws-hide" id="ws-hide" type="button" onclick="webStatusHide()">Back to the menu</button>
   </div>
@@ -2477,6 +2481,8 @@ syncCartUI();
 (function () {
   if (!WEB_ORDERS) return;
   const ACTIVE_KEY = 'marinette.weborder.active.v1';   // the submitted order: { id, token, number, at }
+  // Every order sent from this device (a shared phone: a second customer must not lose the first order).
+  const MINE_KEY = 'marinette.weborder.mine.v1';       // [{ id, token, label, at, push?, ended? }], newest last
   const PENDING_KEY = 'marinette.weborder.pending.v1'; // the id of the order being sent: { id, sig, at }
   const STATUS_COPY = {
     received: ['Order received — awaiting cashier confirmation', 'طلبك وصل وبانتظار تأكيد الكاشير'],
@@ -2497,6 +2503,13 @@ syncCartUI();
   const store = () => { try { return window.localStorage; } catch (e) { return null; } };
   const readJson = k => { try { return JSON.parse((store() || {}).getItem ? store().getItem(k) || 'null' : 'null'); } catch (e) { return null; } };
   const writeJson = (k, v) => { try { const ls = store(); if (ls) v === null ? ls.removeItem(k) : ls.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  /* The order shown on this device, also kept in the device's list of orders. */
+  function setActive(a) {
+    writeJson(ACTIVE_KEY, a);
+    const mine = (readJson(MINE_KEY) || []).filter(m => m && m.id !== a.id && Date.now() - m.at < 24 * 3600e3);
+    mine.push(a);
+    writeJson(MINE_KEY, mine.slice(-6));
+  }
   const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 
@@ -2579,7 +2592,7 @@ syncCartUI();
     try {
       const r = await rpc('web_order_submit', { p_order_id: pend.id, p_order: { name, phone, note, items, expected_total: expected.toFixed(2) } });
       if (r.ok && r.order_number) {
-        writeJson(ACTIVE_KEY, { id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
+        setActive({ id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
         writeJson(PENDING_KEY, null);
         Object.keys(cart).forEach(k => delete cart[k]);
         document.getElementById('customer-note').value = '';
@@ -2657,7 +2670,7 @@ syncCartUI();
   function paint(o) {
     const a = readJson(ACTIVE_KEY) || {};
     const label = o.pickup_label || a.label || '';
-    if (o.pickup_label && a.label !== o.pickup_label) { a.label = o.pickup_label; writeJson(ACTIVE_KEY, a); }
+    if (o.pickup_label && a.label !== o.pickup_label) { a.label = o.pickup_label; setActive(a); }
     // The customer sees the pickup number only (the WEB reference stays internal).
     document.getElementById('ws-number').textContent = label;
     document.getElementById('web-status').classList.toggle('is-ready', o.status === 'ready');
@@ -2680,8 +2693,24 @@ syncCartUI();
     if (ended) closeNotify();
     document.getElementById('ws-pill').textContent = o.status === 'ready' ? `${label} · Ready for pickup` : `Order ${label} · ${copy[0].split(' — ')[0]}`;
     syncNotify(o, ended);
-    if (ended) { clearTimeout(statusTimer); a.ended = true; writeJson(ACTIVE_KEY, a); }
+    if (ended) { clearTimeout(statusTimer); a.ended = true; setActive(a); }
+    renderOthers();
   }
+  /* Other open orders sent from this device: one tap shows that order instead. */
+  function renderOthers() {
+    const a = readJson(ACTIVE_KEY) || {};
+    const others = (readJson(MINE_KEY) || []).filter(m => m.id !== a.id && !m.ended && Date.now() - m.at < 24 * 3600e3);
+    const box = document.getElementById('ws-others');
+    box.hidden = !others.length;
+    box.innerHTML = others.length ? 'Also ordered on this device:<br>' + others.map(m => `<button type="button" data-order="${esc(m.id)}">${esc(m.label || m.number || '')}</button>`).join('') : '';
+  }
+  document.getElementById('ws-others').addEventListener('click', e => {
+    const b = e.target.closest('button[data-order]'); if (!b) return;
+    const m = (readJson(MINE_KEY) || []).find(x => x.id === b.dataset.order); if (!m) return;
+    writeJson(ACTIVE_KEY, m);
+    lastStatus = null; note('');
+    showStatus();
+  });
   async function pollStatus() {
     clearTimeout(statusTimer);
     const a = readJson(ACTIVE_KEY); if (!a) return;
@@ -2727,7 +2756,7 @@ syncCartUI();
       const r = indexedDB.open('marinette-web-orders', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
       r.onerror = () => fail(r.error);
-      r.onsuccess = () => { const tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(value, 'active'); tx.oncomplete = () => ok(); tx.onerror = () => fail(tx.error); };
+      r.onsuccess = () => { const tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(value, 'order:' + value.id); tx.oncomplete = () => ok(); tx.onerror = () => fail(tx.error); };
     });
   }
   async function enableNotify() {
@@ -2745,7 +2774,7 @@ syncCartUI();
         || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(WEB_ORDERS.vapidPublicKey) });
       const r = await rpc('web_order_push_subscribe', { p_order_id: a.id, p_token: a.token, p_endpoint: sub.endpoint });
       if (!r.ok) throw new Error(r.error);
-      a.push = 'on'; writeJson(ACTIVE_KEY, a);
+      a.push = 'on'; setActive(a);
       btn.hidden = true;
       note('We will notify you on this device when your order is ready.');
     } catch (e) {
