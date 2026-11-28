@@ -26,6 +26,9 @@ gtag('config', 'G-2PDLXGQN6C');
    provided before this script ({ url, key, turnstileSiteKey, challengeUrl }). Without it
    the site is exactly the menu-only mode above. */
 const WEB_ORDERS = window.MARINETTE_WEB_ORDERS || null;
+/* P41d: a read-only menu feed for browse-only mode (no ordering): the same POS server
+   (url + public key, web_menu only). Prices and hidden items then follow the POS live. */
+const MENU_FEED = WEB_ORDERS || window.MARINETTE_MENU_FEED || null;
 const MENU_ONLY_MODE = !WEB_ORDERS;
 document.documentElement.classList.add('js');
 if (MENU_ONLY_MODE) document.documentElement.classList.add('menu-only');
@@ -569,6 +572,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stro
 .pd-title{font-family:var(--serif);font-weight:600;font-size:1.8rem;line-height:1.08;color:var(--display);overflow-wrap:anywhere}
 .pd-ar{margin-top:6px;color:var(--ink-2);font-size:1rem;letter-spacing:0}
 .pd-desc{margin-top:var(--s3);color:var(--ink-2);font-size:.95rem;line-height:1.7}
+.pd-desc-ar{margin-top:var(--s1);text-align:right;font-size:.98rem}
 .pd-meta{margin-top:var(--s3);color:var(--accent-ink);font-size:.85rem;font-weight:600}
 .pd-price{margin-top:var(--s4);padding-bottom:var(--s4);border-bottom:1px solid var(--line);font-family:var(--sans);font-weight:700;font-size:1.3rem;letter-spacing:.01em;color:var(--ink)}
 /* Flavor selector + photo crossfade (products with productOptions) */
@@ -1112,6 +1116,7 @@ html:not(.club-open) .club-view{display:none}
         <p class="pd-ing-list" id="pd-ing-list"></p>
       </div>
       <p class="pd-desc" id="pd-desc" hidden></p>
+      <p class="pd-desc pd-desc-ar" id="pd-desc-ar" dir="rtl" lang="ar" hidden></p>
       <p class="pd-meta" id="pd-meta" hidden></p>
       <div class="pd-price" id="pd-price"></div>
       <div class="pd-options" id="pd-options" hidden></div>
@@ -1145,6 +1150,7 @@ html:not(.club-open) .club-view{display:none}
   </div>
   <div class="drawer-body">
     <div class="cart-notice" id="cart-notice" role="alert" hidden></div>
+    <div class="cart-notice" id="cart-price-notice" role="alert" hidden></div>
     <div id="cart-items"></div>
 
     <div class="fulfillment" dir="ltr" role="radiogroup" aria-label="How would you like your order?">
@@ -1306,126 +1312,126 @@ html:not(.club-open) .club-view{display:none}
    meta        string | null   extra label such as piece count / weight
    ============================================================ */
 const products = [
-  {"id":"classic-chocolate-chip-cookie","name":"Classic Chocolate Chip Cookie","price":60,"category":"Cookies","subcategory":"Cookies & Brownies","description":null,"image":"images/products/classic-chocolate-chip-cookie.webp","featured":null,"meta":null},
-  {"id":"red-velvet-cookie","name":"Red Velvet Cookie","price":60,"category":"Cookies","subcategory":"Cookies & Brownies","description":null,"image":"images/products/red-velvet-cookie.webp","featured":null,"meta":null},
-  {"id":"double-chocolate-cookie","name":"Double Chocolate Cookie","price":60,"category":"Cookies","subcategory":"Cookies & Brownies","description":null,"image":"images/products/double-chocolate-cookie.webp","featured":null,"meta":null},
-  {"id":"lotus-cookie","name":"Lotus Cookie","price":70,"category":"Cookies","subcategory":"Cookies & Brownies","description":null,"image":"images/products/lotus-cookie.webp","featured":10,"meta":null},
-  {"id":"kinder-cookie","name":"Kinder Cookie","price":70,"category":"Cookies","subcategory":"Cookies & Brownies","description":null,"image":"images/products/kinder-cookie.webp","featured":null,"meta":null},
-  {"id":"belgian-chocolate-brownie","name":"Belgian Chocolate Brownie","price":70,"category":"Cookies","subcategory":"Cookies & Brownies","description":null,"image":"images/products/belgian-chocolate-brownie.webp","featured":8,"meta":null},
-  {"id":"caramel-rice-pudding","name":"Caramel Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":null,"image":"images/products/caramel-rice-pudding.webp","featured":null,"meta":null},
-  {"id":"chocolate-rice-pudding","name":"Chocolate Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":null,"image":"images/products/chocolate-rice-pudding.webp","featured":null,"meta":null},
-  {"id":"strawberry-rice-pudding","name":"Strawberry Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":null,"image":"images/products/strawberry-rice-pudding.webp","featured":null,"meta":null},
-  {"id":"lotus-rice-pudding","name":"Lotus Rice Pudding","price":60,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":null,"image":"images/products/lotus-rice-pudding.webp","featured":null,"meta":null},
-  {"id":"mango-rice-pudding","name":"Mango Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":null,"image":"images/products/mango-rice-pudding.webp","featured":null,"meta":null},
-  {"id":"caramel-cinnamon-roll","name":"Caramel Cinnamon Roll","price":85,"category":"Bakery","subcategory":"Cinnamon Rolls","description":null,"image":"images/products/caramel-cinnamon-roll.webp","featured":4,"meta":null},
-  {"id":"chocolate-cinnamon-roll","name":"Chocolate Cinnamon Roll","price":85,"category":"Bakery","subcategory":"Cinnamon Rolls","description":null,"image":"images/products/chocolate-cinnamon-roll.webp","featured":5,"meta":null},
-  {"id":"tiramisu-cinnamon-roll","name":"Tiramisu Cinnamon Roll","price":90,"category":"Bakery","subcategory":"Cinnamon Rolls","description":null,"image":"images/products/tiramisu-cinnamon-roll.webp","featured":null,"meta":null},
-  {"id":"pistachio-cinnamon-roll","name":"Pistachio Cinnamon Roll","price":100,"category":"Bakery","subcategory":"Cinnamon Rolls","description":null,"image":"images/products/pistachio-cinnamon-roll.webp","featured":null,"meta":null},
-  {"id":"smoked-turkey-croissant","name":"Smoked Turkey Croissant","price":100,"category":"Bakery","subcategory":"Savory Croissants","description":null,"image":"images/products/smoked-turkey-croissant.webp","detailImage":"images/products/smoked-turkey-croissant-detail.webp","ingredients":["Caesar Sauce","Lettuce","Cheddar Cheese","Smoked Turkey"],"featured":9,"meta":null},
-  {"id":"roast-beef-croissant","name":"Roast Beef Croissant","price":110,"category":"Bakery","subcategory":"Savory Croissants","description":null,"image":"images/products/roast-beef-croissant.webp","detailImage":"images/products/roast-beef-croissant-detail.webp","ingredients":["Caesar Sauce","Lettuce","Cheddar","Roast Beef"],"featured":null,"meta":null},
-  {"id":"kiri-cheese-croissant","name":"Kiri Cheese Croissant","price":90,"category":"Bakery","subcategory":"Savory Croissants","description":null,"image":"images/products/kiri-cheese-croissant.webp","detailImage":"images/products/kiri-cheese-croissant-detail.webp","ingredients":["Kiri cheese"],"featured":null,"meta":null},
-  {"id":"plain-croissant","name":"Plain Croissant","price":50,"category":"Bakery","subcategory":"Sweet Croissants","description":null,"image":"images/products/plain-croissant.webp","detailImage":"images/products/plain-croissant-detail.webp","featured":null,"meta":null},
-  {"id":"almond-croissant","name":"Almond Croissant","price":95,"category":"Bakery","subcategory":"Sweet Croissants","description":null,"image":"images/products/almond-croissant.webp","detailImage":"images/products/almond-croissant-detail.webp","featured":null,"meta":null},
+  {"id":"classic-chocolate-chip-cookie","name":"Classic Chocolate Chip Cookie","price":60,"category":"Cookies","subcategory":"Cookies & Brownies","description":"A classic cookie studded with chocolate chips.","descriptionAr":"كوكيز كلاسيك برقائق الشوكولاتة.","image":"images/products/classic-chocolate-chip-cookie.webp","featured":null,"meta":null},
+  {"id":"red-velvet-cookie","name":"Red Velvet Cookie","price":60,"category":"Cookies","subcategory":"Cookies & Brownies","description":"A red velvet cookie with its signature deep red color.","descriptionAr":"كوكيز ريد فيلفت بلونها الأحمر المميز.","image":"images/products/red-velvet-cookie.webp","featured":null,"meta":null},
+  {"id":"double-chocolate-cookie","name":"Double Chocolate Cookie","price":60,"category":"Cookies","subcategory":"Cookies & Brownies","description":"A rich chocolate cookie with chocolate chips.","descriptionAr":"كوكيز شوكولاتة غنية برقائق الشوكولاتة.","image":"images/products/double-chocolate-cookie.webp","featured":null,"meta":null},
+  {"id":"lotus-cookie","name":"Lotus Cookie","price":70,"category":"Cookies","subcategory":"Cookies & Brownies","description":"A cookie made with Lotus.","descriptionAr":"كوكيز باللوتس.","image":"images/products/lotus-cookie.webp","featured":10,"meta":null},
+  {"id":"kinder-cookie","name":"Kinder Cookie","price":70,"category":"Cookies","subcategory":"Cookies & Brownies","description":"A cookie made with Kinder chocolate.","descriptionAr":"كوكيز بشوكولاتة كيندر.","image":"images/products/kinder-cookie.webp","featured":null,"meta":null},
+  {"id":"belgian-chocolate-brownie","name":"Belgian Chocolate Brownie","price":70,"category":"Cookies","subcategory":"Cookies & Brownies","description":"A chocolate brownie made with Belgian chocolate.","descriptionAr":"براوني بالشوكولاتة البلجيكي.","image":"images/products/belgian-chocolate-brownie.webp","featured":8,"meta":null},
+  {"id":"caramel-rice-pudding","name":"Caramel Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":"Creamy rice pudding with caramel.","descriptionAr":"أرز باللبن بالكراميل.","image":"images/products/caramel-rice-pudding.webp","featured":null,"meta":null},
+  {"id":"chocolate-rice-pudding","name":"Chocolate Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":"Creamy rice pudding with chocolate.","descriptionAr":"أرز باللبن بالشوكولاتة.","image":"images/products/chocolate-rice-pudding.webp","featured":null,"meta":null},
+  {"id":"strawberry-rice-pudding","name":"Strawberry Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":"Creamy rice pudding with strawberry.","descriptionAr":"أرز باللبن بالفراولة.","image":"images/products/strawberry-rice-pudding.webp","featured":null,"meta":null},
+  {"id":"lotus-rice-pudding","name":"Lotus Rice Pudding","price":60,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":"Creamy rice pudding with Lotus.","descriptionAr":"أرز باللبن باللوتس.","image":"images/products/lotus-rice-pudding.webp","featured":null,"meta":null},
+  {"id":"mango-rice-pudding","name":"Mango Rice Pudding","price":55,"category":"Rice & Om Ali","subcategory":"Rice Pudding","description":"Creamy rice pudding with mango.","descriptionAr":"أرز باللبن بالمانجو.","image":"images/products/mango-rice-pudding.webp","featured":null,"meta":null},
+  {"id":"caramel-cinnamon-roll","name":"Caramel Cinnamon Roll","price":85,"category":"Bakery","subcategory":"Cinnamon Rolls","description":"A soft cinnamon roll finished with caramel.","descriptionAr":"سينابون طري بالقرفة مع الكراميل.","image":"images/products/caramel-cinnamon-roll.webp","featured":4,"meta":null},
+  {"id":"chocolate-cinnamon-roll","name":"Chocolate Cinnamon Roll","price":85,"category":"Bakery","subcategory":"Cinnamon Rolls","description":"A soft cinnamon roll finished with chocolate.","descriptionAr":"سينابون طري بالقرفة مع الشوكولاتة.","image":"images/products/chocolate-cinnamon-roll.webp","featured":5,"meta":null},
+  {"id":"tiramisu-cinnamon-roll","name":"Tiramisu Cinnamon Roll","price":90,"category":"Bakery","subcategory":"Cinnamon Rolls","description":"A soft cinnamon roll with a tiramisu twist.","descriptionAr":"سينابون طري بالقرفة بنكهة التيراميسو.","image":"images/products/tiramisu-cinnamon-roll.webp","featured":null,"meta":null},
+  {"id":"pistachio-cinnamon-roll","name":"Pistachio Cinnamon Roll","price":100,"category":"Bakery","subcategory":"Cinnamon Rolls","description":"A soft cinnamon roll finished with pistachio.","descriptionAr":"سينابون طري بالقرفة مع الفستق.","image":"images/products/pistachio-cinnamon-roll.webp","featured":null,"meta":null},
+  {"id":"smoked-turkey-croissant","name":"Smoked Turkey Croissant","price":100,"category":"Bakery","subcategory":"Savory Croissants","description":"A croissant filled with smoked turkey, cheddar, lettuce and Caesar sauce.","descriptionAr":"كرواسون محشي تركي مدخن وجبنة شيدر وخس وصوص سيزر.","image":"images/products/smoked-turkey-croissant.webp","detailImage":"images/products/smoked-turkey-croissant-detail.webp","ingredients":["Caesar Sauce","Lettuce","Cheddar Cheese","Smoked Turkey"],"featured":9,"meta":null},
+  {"id":"roast-beef-croissant","name":"Roast Beef Croissant","price":110,"category":"Bakery","subcategory":"Savory Croissants","description":"A croissant filled with roast beef, cheddar, lettuce and Caesar sauce.","descriptionAr":"كرواسون محشي روست بيف وجبنة شيدر وخس وصوص سيزر.","image":"images/products/roast-beef-croissant.webp","detailImage":"images/products/roast-beef-croissant-detail.webp","ingredients":["Caesar Sauce","Lettuce","Cheddar","Roast Beef"],"featured":null,"meta":null},
+  {"id":"kiri-cheese-croissant","name":"Kiri Cheese Croissant","price":90,"category":"Bakery","subcategory":"Savory Croissants","description":"A croissant filled with Kiri cheese.","descriptionAr":"كرواسون محشي جبنة كيري.","image":"images/products/kiri-cheese-croissant.webp","detailImage":"images/products/kiri-cheese-croissant-detail.webp","ingredients":["Kiri cheese"],"featured":null,"meta":null},
+  {"id":"plain-croissant","name":"Plain Croissant","price":50,"category":"Bakery","subcategory":"Sweet Croissants","description":"A classic plain croissant with flaky layers.","descriptionAr":"كرواسون سادة كلاسيك بطبقات هشة.","image":"images/products/plain-croissant.webp","detailImage":"images/products/plain-croissant-detail.webp","featured":null,"meta":null},
+  {"id":"almond-croissant","name":"Almond Croissant","price":95,"category":"Bakery","subcategory":"Sweet Croissants","description":"A croissant with almonds.","descriptionAr":"كرواسون باللوز.","image":"images/products/almond-croissant.webp","detailImage":"images/products/almond-croissant-detail.webp","featured":null,"meta":null},
   {"id":"trend-dubai-croissant","name":"Trend Dubai Croissant","price":110,"category":"Bakery","subcategory":"Sweet Croissants","description":null,"image":"images/products/trend-dubai-croissant.webp","detailImage":"images/products/trend-dubai-croissant-detail.webp","featured":null,"meta":null},
-  {"id":"chocolate-ganache-croissant","name":"Chocolate Ganache Croissant","price":85,"category":"Bakery","subcategory":"Sweet Croissants","description":null,"image":"images/products/chocolate-ganache-croissant.webp","detailImage":"images/products/chocolate-ganache-croissant-detail.webp","featured":null,"meta":null},
-  {"id":"marble-cake-slice","name":"Marble Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":null,"image":"images/products/marble-cake-slice.webp","featured":null,"meta":null},
-  {"id":"lemon-cake-slice","name":"Lemon Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":null,"image":"images/products/lemon-cake-slice.webp","featured":null,"meta":null},
-  {"id":"chocolate-cake-slice","name":"Chocolate Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":null,"image":"images/products/chocolate-cake-slice.webp","featured":null,"meta":null},
-  {"id":"carrot-cake-slice","name":"Carrot Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":null,"image":"images/products/carrot-cake-slice.webp","featured":null,"meta":null},
-  {"id":"apple-cake-slice","name":"Apple Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":null,"image":"images/products/apple-cake-slice.webp","featured":null,"meta":null},
-  {"id":"classic-new-york-cheesecake","name":"Classic New York Cheesecake","price":85,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":null,"image":"images/products/classic-new-york-cheesecake.webp","featured":7,"meta":null},
-  {"id":"chocolate-new-york-cheesecake","name":"Chocolate New York Cheesecake","price":90,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":null,"image":"images/products/chocolate-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
-  {"id":"caramel-new-york-cheesecake","name":"Caramel New York Cheesecake","price":90,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":null,"image":"images/products/caramel-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
-  {"id":"lotus-new-york-cheesecake","name":"Lotus New York Cheesecake","price":90,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":null,"image":"images/products/lotus-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
-  {"id":"pistachio-new-york-cheesecake","name":"Pistachio New York Cheesecake","price":95,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":null,"image":"images/products/pistachio-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
-  {"id":"caramel-profiterole","name":"Caramel Profiterole","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/caramel-profiterole.webp","featured":null,"meta":null},
-  {"id":"chocolate-profiterole","name":"Chocolate Profiterole","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/chocolate-profiterole.webp","featured":null,"meta":null},
-  {"id":"lotus-profiterole","name":"Lotus Profiterole","price":85,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/lotus-profiterole.webp","featured":null,"meta":null},
-  {"id":"mango-tres-leches","name":"Mango Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/mango-tres-leches.webp","featured":null,"meta":null},
-  {"id":"chocolate-tres-leches","name":"Chocolate Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/chocolate-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
-  {"id":"caramel-tres-leches","name":"Caramel Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/caramel-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
-  {"id":"lotus-tres-leches","name":"Lotus Tres Leches","price":85,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/lotus-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
-  {"id":"strawberry-tres-leches","name":"Strawberry Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/strawberry-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
-  {"id":"pistachio-tres-leches","name":"Pistachio Tres Leches","price":90,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/pistachio-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
-  {"id":"tiramisu","name":"Tiramisu","price":90,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/marinette-tiramisu-test.webp","featured":1,"meta":null},
+  {"id":"chocolate-ganache-croissant","name":"Chocolate Ganache Croissant","price":85,"category":"Bakery","subcategory":"Sweet Croissants","description":"A croissant with rich chocolate ganache.","descriptionAr":"كرواسون بجاناش الشوكولاتة.","image":"images/products/chocolate-ganache-croissant.webp","detailImage":"images/products/chocolate-ganache-croissant-detail.webp","featured":null,"meta":null},
+  {"id":"marble-cake-slice","name":"Marble Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":"A slice of marble cake with light and dark swirls.","descriptionAr":"شريحة كيك بنقشة رخامية تجمع بين دوامات فاتحة وداكنة.","image":"images/products/marble-cake-slice.webp","featured":null,"meta":null},
+  {"id":"lemon-cake-slice","name":"Lemon Cake Slice","price":50,"category":"Cake Slices","subcategory":"Cake Slices","description":"A slice of lemon cake.","descriptionAr":"شريحة كيك بالليمون.","image":"images/products/lemon-cake-slice.webp","featured":null,"meta":null},
+  {"id":"chocolate-cake-slice","name":"Chocolate Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":"A slice of chocolate cake.","descriptionAr":"شريحة كيك بالشوكولاتة.","image":"images/products/chocolate-cake-slice.webp","featured":null,"meta":null},
+  {"id":"carrot-cake-slice","name":"Carrot Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":"A slice of carrot cake.","descriptionAr":"شريحة كيك بالجزر.","image":"images/products/carrot-cake-slice.webp","featured":null,"meta":null},
+  {"id":"apple-cake-slice","name":"Apple Cake Slice","price":40,"category":"Cake Slices","subcategory":"Cake Slices","description":"A slice of cake baked with apple.","descriptionAr":"شريحة كيك بالتفاح.","image":"images/products/apple-cake-slice.webp","featured":null,"meta":null},
+  {"id":"classic-new-york-cheesecake","name":"Classic New York Cheesecake","price":85,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":"A classic New York-style cheesecake.","descriptionAr":"تشيز كيك نيويورك كلاسيك.","image":"images/products/classic-new-york-cheesecake.webp","featured":7,"meta":null},
+  {"id":"chocolate-new-york-cheesecake","name":"Chocolate New York Cheesecake","price":90,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":"New York-style cheesecake with chocolate.","descriptionAr":"تشيز كيك نيويورك بالشوكولاتة.","image":"images/products/chocolate-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
+  {"id":"caramel-new-york-cheesecake","name":"Caramel New York Cheesecake","price":90,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":"New York-style cheesecake with caramel.","descriptionAr":"تشيز كيك نيويورك بالكراميل.","image":"images/products/caramel-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
+  {"id":"lotus-new-york-cheesecake","name":"Lotus New York Cheesecake","price":90,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":"New York-style cheesecake with Lotus.","descriptionAr":"تشيز كيك نيويورك باللوتس.","image":"images/products/lotus-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
+  {"id":"pistachio-new-york-cheesecake","name":"Pistachio New York Cheesecake","price":95,"category":"Pâtisserie","subcategory":"New York Cheesecake","description":"New York-style cheesecake with pistachio.","descriptionAr":"تشيز كيك نيويورك بالفستق.","image":"images/products/pistachio-new-york-cheesecake.webp","featured":null,"meta":null,"variantOf":"classic-new-york-cheesecake"},
+  {"id":"caramel-profiterole","name":"Caramel Profiterole","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Choux pastry profiteroles with caramel, served in a cup.","descriptionAr":"بروفيترول من عجينة الشو بالكراميل، في كوب.","image":"images/products/caramel-profiterole.webp","featured":null,"meta":null},
+  {"id":"chocolate-profiterole","name":"Chocolate Profiterole","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Choux pastry profiteroles with chocolate, served in a cup.","descriptionAr":"بروفيترول من عجينة الشو بالشوكولاتة، في كوب.","image":"images/products/chocolate-profiterole.webp","featured":null,"meta":null},
+  {"id":"lotus-profiterole","name":"Lotus Profiterole","price":85,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Choux pastry profiteroles with Lotus, served in a cup.","descriptionAr":"بروفيترول من عجينة الشو باللوتس، في كوب.","image":"images/products/lotus-profiterole.webp","featured":null,"meta":null},
+  {"id":"mango-tres-leches","name":"Mango Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Tres leches cake with mango, served in a cup.","descriptionAr":"تريس ليتشيز بالمانجو، في كوب.","image":"images/products/mango-tres-leches.webp","featured":null,"meta":null},
+  {"id":"chocolate-tres-leches","name":"Chocolate Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Tres leches cake with chocolate, served in a cup.","descriptionAr":"تريس ليتشيز بالشوكولاتة، في كوب.","image":"images/products/chocolate-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
+  {"id":"caramel-tres-leches","name":"Caramel Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Tres leches cake with caramel, served in a cup.","descriptionAr":"تريس ليتشيز بالكراميل، في كوب.","image":"images/products/caramel-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
+  {"id":"lotus-tres-leches","name":"Lotus Tres Leches","price":85,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Tres leches cake with Lotus, served in a cup.","descriptionAr":"تريس ليتشيز باللوتس، في كوب.","image":"images/products/lotus-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
+  {"id":"strawberry-tres-leches","name":"Strawberry Tres Leches","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Tres leches cake with strawberry, served in a cup.","descriptionAr":"تريس ليتشيز بالفراولة، في كوب.","image":"images/products/strawberry-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
+  {"id":"pistachio-tres-leches","name":"Pistachio Tres Leches","price":90,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Tres leches cake with pistachio, served in a cup.","descriptionAr":"تريس ليتشيز بالفستق، في كوب.","image":"images/products/pistachio-tres-leches.webp","featured":null,"meta":null,"variantOf":"mango-tres-leches"},
+  {"id":"tiramisu","name":"Tiramisu","price":90,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Classic tiramisu, served in a cup.","descriptionAr":"تيراميسو كلاسيك في كوب.","image":"images/products/marinette-tiramisu-test.webp","featured":1,"meta":null},
   {"id":"dubai-cake","name":"Dubai Cake","price":90,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/dubai-cake.webp","featured":null,"meta":null},
-  {"id":"nutella-crunchy-cake","name":"Nutella Crunchy Cake","price":85,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/nutella-crunchy-cake.webp","featured":null,"meta":null},
-  {"id":"chocolate-cake","name":"Chocolate Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/chocolate-cake.webp","featured":6,"meta":null},
-  {"id":"honey-cake","name":"Honey Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/honey-cake.webp","featured":null,"meta":null},
-  {"id":"carrot-cake","name":"Carrot Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/carrot-cake.webp","featured":null,"meta":null},
-  {"id":"red-velvet-cake","name":"Red Velvet Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/red-velvet-cake.webp","featured":null,"meta":null},
-  {"id":"oreo-cake","name":"Oreo Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":null,"image":"images/products/oreo-cake.webp","featured":null,"meta":null},
-  {"id":"classic-mille-feuille","name":"Classic Mille-Feuille","price":75,"category":"Pâtisserie","subcategory":"Mille-Feuille","description":null,"image":"images/products/classic-mille-feuille.webp","featured":null,"meta":null},
-  {"id":"caramel-mille-feuille","name":"Caramel Mille-Feuille","price":80,"category":"Pâtisserie","subcategory":"Mille-Feuille","description":null,"image":"images/products/caramel-mille-feuille.webp","featured":null,"meta":null},
-  {"id":"pistachio-mille-feuille","name":"Pistachio Mille-Feuille","price":95,"category":"Pâtisserie","subcategory":"Mille-Feuille","description":null,"image":"images/products/pistachio-mille-feuille.webp","featured":null,"meta":null},
-  {"id":"smoked-roast-beef","name":"Smoked Roast Beef","price":130,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/smoked-roast-beef.webp","featured":null,"meta":null},
-  {"id":"smoked-turkey","name":"Smoked Turkey","price":130,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/smoked-turkey.webp","featured":3,"meta":null},
-  {"id":"chicken-caesar","name":"Chicken Caesar","price":149,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/chicken-caesar.webp","featured":2,"meta":null},
+  {"id":"nutella-crunchy-cake","name":"Nutella Crunchy Cake","price":85,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Nutella cake with a crunchy texture, served in a cup.","descriptionAr":"كيك بالنوتيلا بقوام مقرمش، في كوب.","image":"images/products/nutella-crunchy-cake.webp","featured":null,"meta":null},
+  {"id":"chocolate-cake","name":"Chocolate Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Chocolate cake, served in a cup.","descriptionAr":"كيك شوكولاتة في كوب.","image":"images/products/chocolate-cake.webp","featured":6,"meta":null},
+  {"id":"honey-cake","name":"Honey Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Honey cake, served in a cup.","descriptionAr":"كيك بالعسل في كوب.","image":"images/products/honey-cake.webp","featured":null,"meta":null},
+  {"id":"carrot-cake","name":"Carrot Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Carrot cake, served in a cup.","descriptionAr":"كيك جزر في كوب.","image":"images/products/carrot-cake.webp","featured":null,"meta":null},
+  {"id":"red-velvet-cake","name":"Red Velvet Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Red velvet cake, served in a cup.","descriptionAr":"كيك ريد فيلفت في كوب.","image":"images/products/red-velvet-cake.webp","featured":null,"meta":null},
+  {"id":"oreo-cake","name":"Oreo Cake","price":80,"category":"Pâtisserie","subcategory":"Dessert Cups","description":"Cake with Oreo, served in a cup.","descriptionAr":"كيك بالأوريو في كوب.","image":"images/products/oreo-cake.webp","featured":null,"meta":null},
+  {"id":"classic-mille-feuille","name":"Classic Mille-Feuille","price":75,"category":"Pâtisserie","subcategory":"Mille-Feuille","description":"Classic mille-feuille with layers of crisp pastry.","descriptionAr":"ميل فاي كلاسيك بطبقات عجين مقرمشة.","image":"images/products/classic-mille-feuille.webp","featured":null,"meta":null},
+  {"id":"caramel-mille-feuille","name":"Caramel Mille-Feuille","price":80,"category":"Pâtisserie","subcategory":"Mille-Feuille","description":"Mille-feuille with layers of crisp pastry and caramel.","descriptionAr":"ميل فاي بطبقات عجين مقرمشة وكراميل.","image":"images/products/caramel-mille-feuille.webp","featured":null,"meta":null},
+  {"id":"pistachio-mille-feuille","name":"Pistachio Mille-Feuille","price":95,"category":"Pâtisserie","subcategory":"Mille-Feuille","description":"Mille-feuille with layers of crisp pastry and pistachio.","descriptionAr":"ميل فاي بطبقات عجين مقرمشة وفستق.","image":"images/products/pistachio-mille-feuille.webp","featured":null,"meta":null},
+  {"id":"smoked-roast-beef","name":"Smoked Roast Beef","price":130,"category":"Sandwiches","subcategory":"Sandwiches","description":"A sandwich with smoked roast beef.","descriptionAr":"ساندويتش روست بيف مدخن.","image":"images/products/smoked-roast-beef.webp","featured":null,"meta":null},
+  {"id":"smoked-turkey","name":"Smoked Turkey","price":130,"category":"Sandwiches","subcategory":"Sandwiches","description":"A sandwich with smoked turkey.","descriptionAr":"ساندويتش تركي مدخن.","image":"images/products/smoked-turkey.webp","featured":3,"meta":null},
+  {"id":"chicken-caesar","name":"Chicken Caesar","price":149,"category":"Sandwiches","subcategory":"Sandwiches","description":"A chicken Caesar sandwich.","descriptionAr":"ساندويتش فراخ سيزر.","image":"images/products/chicken-caesar.webp","featured":2,"meta":null},
   {"id":"sourdough-turkey-berry","name":"Sourdough Turkey Berry","price":140,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/sourdough-turkey-berry.webp","featured":null,"meta":null},
-  {"id":"halloumi","name":"Halloumi","price":129,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/halloumi.webp","featured":null,"meta":null},
-  {"id":"tuna","name":"Tuna","price":115,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/tuna.webp","featured":null,"meta":null},
-  {"id":"brown-toast-cold-roast-beef","name":"Brown Toast Cold Roast Beef","price":110,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/brown-toast-cold-roast-beef.webp","detailImage":"images/products/brown-toast-cold-roast-beef-open.webp","featured":null,"meta":null},
-  {"id":"brown-toast-cold-turkey","name":"Brown Toast Cold Turkey","price":110,"category":"Sandwiches","subcategory":"Sandwiches","description":null,"image":"images/products/brown-toast-cold-turkey.webp","detailImage":"images/products/brown-toast-cold-turkey-open.webp","featured":null,"meta":null},
-  {"id":"sambousek-grilled-chicken-mix","name":"Sambousek & Grilled Chicken Mix","nameAr":"ميكس سمبوسك وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini sambousek served with grilled chicken in a takeaway meal box.","image":"images/products/egyptian-meals/sambousek-grilled-chicken.png","featured":null,"meta":null},
-  {"id":"hawawshi-grilled-chicken-mix","name":"Hawawshi & Grilled Chicken Mix","nameAr":"ميكس حواوشي وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini Egyptian hawawshi served with grilled chicken in a takeaway meal box.","image":"images/products/egyptian-meals/hawawshi-grilled-chicken.png","featured":null,"meta":null},
-  {"id":"roqaq-sambousek-mix","name":"Roqaq & Sambousek Mix","nameAr":"ميكس رقاق وسمبوسك","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Rolled Egyptian roqaq served with mini sambousek in a takeaway meal box.","image":"images/products/egyptian-meals/roqaq-sambousek.png","featured":null,"meta":null},
-  {"id":"creme-brulee","name":"Crème Brûlée","price":95,"category":"Pâtisserie","subcategory":null,"description":null,"image":"images/products/creme-brulee.webp","featured":null,"meta":null},
-  {"id":"plain-om-ali","name":"Plain Om Ali","price":55,"category":"Rice & Om Ali","subcategory":"Tajin","description":null,"image":"images/products/plain-om-ali.webp","featured":null,"meta":null},
-  {"id":"mixed-nuts-om-ali","name":"Mixed Nuts Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":null,"image":"images/products/mixed-nuts-om-ali.webp","featured":null,"meta":null},
-  {"id":"nutella-om-ali","name":"Nutella Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":null,"image":"images/products/nutella-om-ali.webp","featured":null,"meta":null},
-  {"id":"lotus-om-ali","name":"Lotus Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":null,"image":"images/products/lotus-om-ali.webp","featured":null,"meta":null},
-  {"id":"chocolate-ganache-tart","name":"Chocolate Ganache Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":null,"image":"images/products/chocolate-ganache-tart.webp","featured":null,"meta":null},
-  {"id":"chocolate-caramel-tart","name":"Chocolate Caramel Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":null,"image":"images/products/chocolate-caramel-tart.webp","featured":null,"meta":null},
-  {"id":"caramel-walnut-tart","name":"Caramel Walnut Tart","price":110,"category":"Pâtisserie","subcategory":"Tarts","description":null,"image":"images/products/caramel-walnut-tart.webp","featured":null,"meta":null},
-  {"id":"lemon-tart","name":"Lemon Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":null,"image":"images/products/lemon-tart.webp","featured":null,"meta":null},
-  {"id":"mango-tart","name":"Mango Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":null,"image":"images/products/mango-tart.webp","featured":null,"meta":null},
-  {"id":"apple-tart","name":"Apple Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":null,"image":"images/products/apple-tart.webp","featured":null,"meta":null},
-  {"id":"paris-brest","name":"Paris-Brest","price":95,"category":"Pâtisserie","subcategory":"Paris-Brest","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"pepsi","name":"Pepsi","price":25,"category":"Soft Drinks","subcategory":"Pepsi","description":null,"image":"images/products/pepsi.webp","featured":null,"meta":null},
-  {"id":"diet-pepsi","name":"Diet Pepsi","price":25,"category":"Soft Drinks","subcategory":"Pepsi","description":null,"image":"images/products/diet-pepsi.webp","featured":null,"meta":null},
-  {"id":"coca-cola","name":"Coca-Cola","price":25,"category":"Soft Drinks","subcategory":"Cola","description":null,"image":"images/products/coca-cola.webp","featured":null,"meta":null},
-  {"id":"diet-coca-cola","name":"Diet Coca-Cola","price":25,"category":"Soft Drinks","subcategory":"Cola","description":null,"image":"images/products/diet-coca-cola.webp","featured":null,"meta":null},
-  {"id":"v-cola","name":"V Cola","price":25,"category":"Soft Drinks","subcategory":"Cola","description":null,"image":"images/products/v-cola.webp","featured":null,"meta":null},
-  {"id":"v-cola-diet","name":"V Cola Diet","price":25,"category":"Soft Drinks","subcategory":"Cola","description":null,"image":"images/products/v-cola-diet.webp","featured":null,"meta":null},
-  {"id":"red-bull-original","name":"Red Bull Original","price":80,"category":"Soft Drinks","subcategory":"Energy Drinks","description":null,"image":"images/products/red-bull-original.webp","featured":null,"meta":null},
-  {"id":"red-bull-peach","name":"Red Bull Peach","price":80,"category":"Soft Drinks","subcategory":"Energy Drinks","description":null,"image":"images/products/red-bull-peach.webp","featured":null,"meta":null},
-  {"id":"red-bull-sugar-free","name":"Red Bull Sugar Free","price":80,"category":"Soft Drinks","subcategory":"Energy Drinks","description":null,"image":"images/products/red-bull-sugar-free.webp","featured":null,"meta":null},
-  {"id":"water","name":"Water","price":15,"category":"Soft Drinks","subcategory":"Water","description":null,"image":"images/products/water.webp","featured":null,"meta":null},
+  {"id":"halloumi","name":"Halloumi","price":129,"category":"Sandwiches","subcategory":"Sandwiches","description":"A sandwich with halloumi cheese.","descriptionAr":"ساندويتش بجبنة الحلوم.","image":"images/products/halloumi.webp","featured":null,"meta":null},
+  {"id":"tuna","name":"Tuna","price":115,"category":"Sandwiches","subcategory":"Sandwiches","description":"A tuna sandwich.","descriptionAr":"ساندويتش تونة.","image":"images/products/tuna.webp","featured":null,"meta":null},
+  {"id":"brown-toast-cold-roast-beef","name":"Brown Toast Cold Roast Beef","price":110,"category":"Sandwiches","subcategory":"Sandwiches","description":"Cold roast beef on brown toast.","descriptionAr":"روست بيف بارد على توست أسمر.","image":"images/products/brown-toast-cold-roast-beef.webp","detailImage":"images/products/brown-toast-cold-roast-beef-open.webp","featured":null,"meta":null},
+  {"id":"brown-toast-cold-turkey","name":"Brown Toast Cold Turkey","price":110,"category":"Sandwiches","subcategory":"Sandwiches","description":"Cold turkey on brown toast.","descriptionAr":"تركي بارد على توست أسمر.","image":"images/products/brown-toast-cold-turkey.webp","detailImage":"images/products/brown-toast-cold-turkey-open.webp","featured":null,"meta":null},
+  {"id":"sambousek-grilled-chicken-mix","name":"Sambousek & Grilled Chicken Mix","nameAr":"ميكس سمبوسك وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini sambousek served with grilled chicken in a takeaway meal box.","descriptionAr":"سمبوسك صغير مع فراخ مشوية في علبة وجبة تيك أواي.","image":"images/products/egyptian-meals/sambousek-grilled-chicken.png","featured":null,"meta":null},
+  {"id":"hawawshi-grilled-chicken-mix","name":"Hawawshi & Grilled Chicken Mix","nameAr":"ميكس حواوشي وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini Egyptian hawawshi served with grilled chicken in a takeaway meal box.","descriptionAr":"حواوشي مصري صغير مع فراخ مشوية في علبة وجبة تيك أواي.","image":"images/products/egyptian-meals/hawawshi-grilled-chicken.png","featured":null,"meta":null},
+  {"id":"roqaq-sambousek-mix","name":"Roqaq & Sambousek Mix","nameAr":"ميكس رقاق وسمبوسك","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Rolled Egyptian roqaq served with mini sambousek in a takeaway meal box.","descriptionAr":"رقاق مصري ملفوف مع سمبوسك صغير في علبة وجبة تيك أواي.","image":"images/products/egyptian-meals/roqaq-sambousek.png","featured":null,"meta":null},
+  {"id":"creme-brulee","name":"Crème Brûlée","price":95,"category":"Pâtisserie","subcategory":null,"description":"Classic crème brûlée with its signature caramelized top.","descriptionAr":"كريم بروليه كلاسيك بسطحه المكرمل المميز.","image":"images/products/creme-brulee.webp","featured":null,"meta":null},
+  {"id":"plain-om-ali","name":"Plain Om Ali","price":55,"category":"Rice & Om Ali","subcategory":"Tajin","description":"The classic Egyptian Om Ali.","descriptionAr":"أم علي المصرية الكلاسيك.","image":"images/products/plain-om-ali.webp","featured":null,"meta":null},
+  {"id":"mixed-nuts-om-ali","name":"Mixed Nuts Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":"Egyptian Om Ali with mixed nuts.","descriptionAr":"أم علي بالمكسرات المشكلة.","image":"images/products/mixed-nuts-om-ali.webp","featured":null,"meta":null},
+  {"id":"nutella-om-ali","name":"Nutella Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":"Egyptian Om Ali with Nutella.","descriptionAr":"أم علي بالنوتيلا.","image":"images/products/nutella-om-ali.webp","featured":null,"meta":null},
+  {"id":"lotus-om-ali","name":"Lotus Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":"Egyptian Om Ali with Lotus.","descriptionAr":"أم علي باللوتس.","image":"images/products/lotus-om-ali.webp","featured":null,"meta":null},
+  {"id":"chocolate-ganache-tart","name":"Chocolate Ganache Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":"A tart filled with chocolate ganache.","descriptionAr":"تارت بحشوة جاناش الشوكولاتة.","image":"images/products/chocolate-ganache-tart.webp","featured":null,"meta":null},
+  {"id":"chocolate-caramel-tart","name":"Chocolate Caramel Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":"A tart with chocolate and caramel.","descriptionAr":"تارت بالشوكولاتة والكراميل.","image":"images/products/chocolate-caramel-tart.webp","featured":null,"meta":null},
+  {"id":"caramel-walnut-tart","name":"Caramel Walnut Tart","price":110,"category":"Pâtisserie","subcategory":"Tarts","description":"A tart with caramel and walnuts.","descriptionAr":"تارت بالكراميل وعين الجمل.","image":"images/products/caramel-walnut-tart.webp","featured":null,"meta":null},
+  {"id":"lemon-tart","name":"Lemon Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":"A tart with a lemon filling.","descriptionAr":"تارت بحشوة الليمون.","image":"images/products/lemon-tart.webp","featured":null,"meta":null},
+  {"id":"mango-tart","name":"Mango Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":"A tart with mango.","descriptionAr":"تارت بالمانجو.","image":"images/products/mango-tart.webp","featured":null,"meta":null},
+  {"id":"apple-tart","name":"Apple Tart","price":95,"category":"Pâtisserie","subcategory":"Tarts","description":"A tart with apple.","descriptionAr":"تارت بالتفاح.","image":"images/products/apple-tart.webp","featured":null,"meta":null},
+  {"id":"paris-brest","name":"Paris-Brest","price":95,"category":"Pâtisserie","subcategory":"Paris-Brest","description":"A classic Paris-Brest, a ring of choux pastry.","descriptionAr":"باريس بريست كلاسيك، حلقة من عجينة الشو.","image":null,"featured":null,"meta":null},
+  {"id":"pepsi","name":"Pepsi","price":25,"category":"Soft Drinks","subcategory":"Pepsi","description":"Pepsi soft drink.","descriptionAr":"مشروب بيبسي الغازي.","image":"images/products/pepsi.webp","featured":null,"meta":null},
+  {"id":"diet-pepsi","name":"Diet Pepsi","price":25,"category":"Soft Drinks","subcategory":"Pepsi","description":"Diet Pepsi soft drink.","descriptionAr":"مشروب بيبسي دايت الغازي.","image":"images/products/diet-pepsi.webp","featured":null,"meta":null},
+  {"id":"coca-cola","name":"Coca-Cola","price":25,"category":"Soft Drinks","subcategory":"Cola","description":"Coca-Cola soft drink.","descriptionAr":"مشروب كوكا كولا الغازي.","image":"images/products/coca-cola.webp","featured":null,"meta":null},
+  {"id":"diet-coca-cola","name":"Diet Coca-Cola","price":25,"category":"Soft Drinks","subcategory":"Cola","description":"Diet Coca-Cola soft drink.","descriptionAr":"مشروب كوكا كولا دايت الغازي.","image":"images/products/diet-coca-cola.webp","featured":null,"meta":null},
+  {"id":"v-cola","name":"V Cola","price":25,"category":"Soft Drinks","subcategory":"Cola","description":"V Cola soft drink.","descriptionAr":"مشروب في كولا الغازي.","image":"images/products/v-cola.webp","featured":null,"meta":null},
+  {"id":"v-cola-diet","name":"V Cola Diet","price":25,"category":"Soft Drinks","subcategory":"Cola","description":"V Cola Diet soft drink.","descriptionAr":"مشروب في كولا دايت الغازي.","image":"images/products/v-cola-diet.webp","featured":null,"meta":null},
+  {"id":"red-bull-original","name":"Red Bull Original","price":80,"category":"Soft Drinks","subcategory":"Energy Drinks","description":"Red Bull energy drink, original flavor.","descriptionAr":"مشروب الطاقة ريد بُل بالطعم الأصلي.","image":"images/products/red-bull-original.webp","featured":null,"meta":null},
+  {"id":"red-bull-peach","name":"Red Bull Peach","price":80,"category":"Soft Drinks","subcategory":"Energy Drinks","description":"Red Bull energy drink, peach flavor.","descriptionAr":"مشروب الطاقة ريد بُل بنكهة الخوخ.","image":"images/products/red-bull-peach.webp","featured":null,"meta":null},
+  {"id":"red-bull-sugar-free","name":"Red Bull Sugar Free","price":80,"category":"Soft Drinks","subcategory":"Energy Drinks","description":"Red Bull Sugar Free energy drink.","descriptionAr":"مشروب الطاقة ريد بُل شوجر فري.","image":"images/products/red-bull-sugar-free.webp","featured":null,"meta":null},
+  {"id":"water","name":"Water","price":15,"category":"Soft Drinks","subcategory":"Water","description":"Bottled drinking water.","descriptionAr":"مياه شرب معبأة.","image":"images/products/water.webp","featured":null,"meta":null},
   /* The Coffee Bar — imported from Marinette_Coffee_Bar_Menu_No_Prices.xlsx (27 drinks); prices added 2026-10-10.
      price null = "Price coming soon" (cannot be ordered): set "price" to activate a drink.
      image null = Marinette placeholder; set it to a photo URL when one is ready. */
-  {"id":"espresso","name":"Espresso","price":80,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A pure, intensely flavored shot of our signature coffee blend, crowned with a rich, golden crema.","image":"images/products/espresso.webp","featured":null,"meta":null},
-  {"id":"double-espresso","name":"Double Espresso","price":80,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A bold, double measure of our rich espresso for those seeking an extra awakening.","image":"images/products/double-espresso.webp","featured":null,"meta":null},
-  {"id":"espresso-macchiato","name":"Espresso Macchiato","price":90,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A classic shot of our bold espresso, elegantly marked with a delicate dollop of warm milk foam.","image":"images/products/espresso-macchiato.webp","featured":null,"meta":null},
-  {"id":"americano","name":"Americano","price":100,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A smooth, elongated coffee made by pouring hot water over perfectly extracted espresso, offering a bold yet balanced cup.","image":"images/products/americano.webp","featured":null,"meta":null},
-  {"id":"irish-coffee","name":"Irish Coffee","price":100,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A warming, comforting classic featuring rich coffee topped with a luxurious, velvety medium-pour of cream.","image":"images/products/irish-coffee.webp","featured":null,"meta":null},
-  {"id":"cortado","name":"Cortado","price":90,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A beautifully balanced, short beverage featuring equal parts rich espresso and silky microfoam milk.","image":"images/products/cortado.webp","featured":null,"meta":null},
-  {"id":"flat-white","name":"Flat White","price":110,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A perfectly proportioned blend of bold espresso and velvety, smoothly textured milk, allowing the coffee's true profile to shine.","image":"images/products/flat-white.webp","featured":null,"meta":null},
-  {"id":"cappuccino","name":"Cappuccino","price":100,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"The traditional Italian classic. A harmonious trio of rich espresso, steamed milk, and a deep layer of airy, crafted milk foam.","image":"images/products/cappuccino.webp","featured":null,"meta":null},
-  {"id":"latte","name":"Latte","price":110,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A tall, comforting classic featuring a delicate shot of espresso gently enveloped in sweet, steamed milk and a light foam finish.","image":"images/products/latte.webp","featured":null,"meta":null},
-  {"id":"caffe-mocha","name":"Caffè Mocha","price":120,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A luxurious, warming blend of premium espresso, rich chocolate sauce, and steamed milk.","image":"images/products/caffe-mocha.webp","featured":null,"meta":null},
-  {"id":"spanish-latte","name":"Spanish Latte","price":130,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A warm, comforting, and beautifully sweet creation, blending bold espresso with rich, creamy condensed milk.","image":"images/products/spanish-latte.webp","featured":null,"meta":null},
-  {"id":"macadamia-praline","name":"Macadamia Praline","price":140,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"Our ultimate signature hot beverage. A masterful blend of espresso and milk, layered with unique popcorn and caramel flavors, and finished with fresh nuts and a delicate pinch of sea salt.","image":"images/products/macadamia-praline.webp","featured":null,"meta":null},
-  {"id":"turkish-coffee","name":"Turkish Coffee","price":35,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":null,"image":"images/products/turkish-coffee.webp","featured":null,"meta":null},
-  {"id":"double-turkish-coffee","name":"Double Turkish Coffee","price":45,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":null,"image":"images/products/double-turkish-coffee.webp","featured":null,"meta":null},
-  {"id":"iced-latte","name":"Iced Latte","price":120,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"iced-spanish-latte","name":"Iced Spanish Latte","price":140,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"iced-americano","name":"Iced Americano","price":90,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"iced-mocha","name":"Iced Mocha","price":140,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"iced-macadamia","name":"Iced Macadamia","price":150,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"iced-matcha","name":"Iced Matcha","price":140,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"mango-smoothie","name":"Mango Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"peach-smoothie","name":"Peach Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"mixed-berry-smoothie","name":"Mixed Berry Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"strawberry-smoothie","name":"Strawberry Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"english-breakfast-tea","name":"English Breakfast Tea","price":25,"category":"The Coffee Bar","subcategory":"Tea","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"earl-grey-tea","name":"Earl Grey Tea","price":30,"category":"The Coffee Bar","subcategory":"Tea","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"green-tea","name":"Green Tea","price":25,"category":"The Coffee Bar","subcategory":"Tea","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"hot-matcha","name":"Hot Matcha","price":null,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"hot-apple-cider","name":"Hot Apple Cider","price":null,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"hot-dark-chocolate","name":"Hot Dark Chocolate","price":100,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"hot-white-chocolate","name":"Hot White Chocolate","price":100,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":null,"image":null,"featured":null,"meta":null},
-  {"id":"mojito","name":"Mojito","price":null,"category":"The Coffee Bar","subcategory":"Mojitos","description":null,"image":null,"featured":null,"meta":null}
+  {"id":"espresso","name":"Espresso","price":80,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A pure, intensely flavored shot of our signature coffee blend, crowned with a rich, golden crema.","descriptionAr":"شوت صافٍ بنكهة مركزة من خلطة البن الخاصة بنا، تعلوه طبقة كريما ذهبية غنية.","image":"images/products/espresso.webp","featured":null,"meta":null},
+  {"id":"double-espresso","name":"Double Espresso","price":80,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A bold, double measure of our rich espresso for those seeking an extra awakening.","descriptionAr":"جرعة مضاعفة وجريئة من الإسبريسو الغني، لمن يبحث عن صحوة إضافية.","image":"images/products/double-espresso.webp","featured":null,"meta":null},
+  {"id":"espresso-macchiato","name":"Espresso Macchiato","price":90,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A classic shot of our bold espresso, elegantly marked with a delicate dollop of warm milk foam.","descriptionAr":"شوت كلاسيك من الإسبريسو القوي، تزيّنه لمسة رقيقة من رغوة الحليب الدافئة.","image":"images/products/espresso-macchiato.webp","featured":null,"meta":null},
+  {"id":"americano","name":"Americano","price":100,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A smooth, elongated coffee made by pouring hot water over perfectly extracted espresso, offering a bold yet balanced cup.","descriptionAr":"قهوة ناعمة وممتدة، بصب الماء الساخن على إسبريسو مستخلص بإتقان، لكوب قوي ومتوازن.","image":"images/products/americano.webp","featured":null,"meta":null},
+  {"id":"irish-coffee","name":"Irish Coffee","price":120,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A warming, comforting classic featuring rich coffee topped with a luxurious, velvety medium-pour of cream.","descriptionAr":"كلاسيك دافئ ومريح من القهوة الغنية، تعلوه طبقة مخملية فاخرة من الكريمة.","image":"images/products/irish-coffee.webp","featured":null,"meta":null},
+  {"id":"cortado","name":"Cortado","price":90,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A beautifully balanced, short beverage featuring equal parts rich espresso and silky microfoam milk.","descriptionAr":"مشروب قصير ومتوازن بأجزاء متساوية من الإسبريسو الغني والحليب الناعم.","image":"images/products/cortado.webp","featured":null,"meta":null},
+  {"id":"flat-white","name":"Flat White","price":110,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A perfectly proportioned blend of bold espresso and velvety, smoothly textured milk, allowing the coffee's true profile to shine.","descriptionAr":"مزيج متناسق من الإسبريسو القوي والحليب المخملي الناعم، يُبرز طعم القهوة الحقيقي.","image":"images/products/flat-white.webp","featured":null,"meta":null},
+  {"id":"cappuccino","name":"Cappuccino","price":100,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"The traditional Italian classic. A harmonious trio of rich espresso, steamed milk, and a deep layer of airy, crafted milk foam.","descriptionAr":"الكلاسيك الإيطالي التقليدي: إسبريسو غني وحليب مبخّر وطبقة عميقة من رغوة الحليب الهوائية.","image":"images/products/cappuccino.webp","featured":null,"meta":null},
+  {"id":"latte","name":"Latte","price":110,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A tall, comforting classic featuring a delicate shot of espresso gently enveloped in sweet, steamed milk and a light foam finish.","descriptionAr":"كلاسيك طويل ومريح: شوت رقيق من الإسبريسو يحتضنه حليب مبخّر حلو ولمسة رغوة خفيفة.","image":"images/products/latte.webp","featured":null,"meta":null},
+  {"id":"caffe-mocha","name":"Caffè Mocha","price":120,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A luxurious, warming blend of premium espresso, rich chocolate sauce, and steamed milk.","descriptionAr":"مزيج دافئ وفاخر من الإسبريسو الممتاز وصوص الشوكولاتة الغني والحليب المبخّر.","image":"images/products/caffe-mocha.webp","featured":null,"meta":null},
+  {"id":"spanish-latte","name":"Spanish Latte","price":130,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A warm, comforting, and beautifully sweet creation, blending bold espresso with rich, creamy condensed milk.","descriptionAr":"مشروب دافئ ومريح وحلو، يجمع الإسبريسو القوي مع الحليب المكثف الكريمي.","image":"images/products/spanish-latte.webp","featured":null,"meta":null},
+  {"id":"macadamia-praline","name":"Macadamia Praline","price":140,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"Our ultimate signature hot beverage. A masterful blend of espresso and milk, layered with unique popcorn and caramel flavors, and finished with fresh nuts and a delicate pinch of sea salt.","descriptionAr":"مشروبنا الساخن المميز: مزيج متقن من الإسبريسو والحليب بطبقات من نكهات الفشار والكراميل، مع مكسرات طازجة ورشة خفيفة من ملح البحر.","image":"images/products/macadamia-praline.webp","featured":null,"meta":null},
+  {"id":"turkish-coffee","name":"Turkish Coffee","price":45,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"Traditional Turkish coffee.","descriptionAr":"قهوة تركي تقليدية.","image":"images/products/turkish-coffee.webp","featured":null,"meta":null},
+  {"id":"double-turkish-coffee","name":"Double Turkish Coffee","price":55,"category":"The Coffee Bar","subcategory":"Hot Coffee","description":"A double serving of traditional Turkish coffee.","descriptionAr":"قهوة تركي تقليدية، كمية مضاعفة.","image":"images/products/double-turkish-coffee.webp","featured":null,"meta":null},
+  {"id":"iced-latte","name":"Iced Latte","price":120,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":"Espresso and milk served over ice.","descriptionAr":"إسبريسو وحليب على ثلج.","image":null,"featured":null,"meta":null},
+  {"id":"iced-spanish-latte","name":"Iced Spanish Latte","price":140,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":"Our Spanish latte, served iced.","descriptionAr":"السبانيش لاتيه، مثلج.","image":null,"featured":null,"meta":null},
+  {"id":"iced-americano","name":"Iced Americano","price":100,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":"Espresso and water served over ice.","descriptionAr":"إسبريسو وماء على ثلج.","image":null,"featured":null,"meta":null},
+  {"id":"iced-mocha","name":"Iced Mocha","price":140,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":"Espresso, chocolate and milk served over ice.","descriptionAr":"إسبريسو وشوكولاتة وحليب على ثلج.","image":null,"featured":null,"meta":null},
+  {"id":"iced-macadamia","name":"Iced Macadamia","price":150,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":"An iced coffee drink with macadamia flavor.","descriptionAr":"مشروب قهوة مثلج بنكهة الماكاديميا.","image":null,"featured":null,"meta":null},
+  {"id":"iced-matcha","name":"Iced Matcha","price":140,"category":"The Coffee Bar","subcategory":"Iced Coffee","description":"Matcha served over ice.","descriptionAr":"ماتشا على ثلج.","image":null,"featured":null,"meta":null},
+  {"id":"mango-smoothie","name":"Mango Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":"A blended mango smoothie.","descriptionAr":"سموذي مانجو مخفوق.","image":null,"featured":null,"meta":null},
+  {"id":"peach-smoothie","name":"Peach Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":"A blended peach smoothie.","descriptionAr":"سموذي خوخ مخفوق.","image":null,"featured":null,"meta":null},
+  {"id":"mixed-berry-smoothie","name":"Mixed Berry Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":"A blended mixed berry smoothie.","descriptionAr":"سموذي توت مشكل مخفوق.","image":null,"featured":null,"meta":null},
+  {"id":"strawberry-smoothie","name":"Strawberry Smoothie","price":null,"category":"The Coffee Bar","subcategory":"Smoothies","description":"A blended strawberry smoothie.","descriptionAr":"سموذي فراولة مخفوق.","image":null,"featured":null,"meta":null},
+  {"id":"english-breakfast-tea","name":"English Breakfast Tea","price":35,"category":"The Coffee Bar","subcategory":"Tea","description":"A cup of English Breakfast black tea.","descriptionAr":"كوب شاي إنجلش بريكفاست الأسود.","image":null,"featured":null,"meta":null},
+  {"id":"earl-grey-tea","name":"Earl Grey Tea","price":30,"category":"The Coffee Bar","subcategory":"Tea","description":"A cup of Earl Grey tea.","descriptionAr":"كوب شاي إيرل جراي.","image":null,"featured":null,"meta":null},
+  {"id":"green-tea","name":"Green Tea","price":25,"category":"The Coffee Bar","subcategory":"Tea","description":"A cup of green tea.","descriptionAr":"كوب شاي أخضر.","image":null,"featured":null,"meta":null},
+  {"id":"hot-matcha","name":"Hot Matcha","price":140,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":"A warm matcha drink.","descriptionAr":"مشروب ماتشا ساخن.","image":null,"featured":null,"meta":null},
+  {"id":"hot-apple-cider","name":"Hot Apple Cider","price":null,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":"A warm apple cider drink.","descriptionAr":"مشروب عصير تفاح ساخن.","image":null,"featured":null,"meta":null},
+  {"id":"hot-dark-chocolate","name":"Hot Dark Chocolate","price":100,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":"A warm drink of dark chocolate.","descriptionAr":"مشروب شوكولاتة داكنة ساخن.","image":null,"featured":null,"meta":null},
+  {"id":"hot-white-chocolate","name":"Hot White Chocolate","price":100,"category":"The Coffee Bar","subcategory":"Specialty Hot Drinks","description":"A warm drink of white chocolate.","descriptionAr":"مشروب شوكولاتة بيضاء ساخن.","image":null,"featured":null,"meta":null},
+  {"id":"mojito","name":"Mojito","price":null,"category":"The Coffee Bar","subcategory":"Mojitos","description":"A refreshing iced mojito.","descriptionAr":"موهيتو مثلج منعش.","image":null,"featured":null,"meta":null}
 ];
 
 /* Category sections, in display order.
@@ -1527,7 +1533,7 @@ function canOrder(p) { return isPriced(p) && (!WEB_ORDERS || p.webOrderable === 
    the menu: p.webHidden (not shown) and p.webState (orderable | sold_out | paused | kiosk_only).
    Until the server menu has loaded, a saved cart is kept as it is (nothing is judged yet). */
 let webMenuReady = false;
-function isWebHidden(p) { return !!(WEB_ORDERS && p && p.webHidden); }
+function isWebHidden(p) { return !!(MENU_FEED && p && p.webHidden); }
 const WEB_STATE_LABEL = { sold_out: 'Sold out', paused: 'Ordering paused' };
 function webStateLabel(p) { return (WEB_ORDERS && p && WEB_STATE_LABEL[p.webState]) || ''; }
 function cartKeeps(p) { return WEB_ORDERS && !webMenuReady ? isPriced(p) && !isWebHidden(p) : canOrder(p); }
@@ -2273,6 +2279,39 @@ document.addEventListener('click', e => {
   else if (clubIsOpen()) closeClub();
 }, true);
 
+/* ---- Browse-only mode: POS prices from the read-only menu feed ----
+   With ordering on, the order code below reads the same menu (and more). Here only prices
+   and "shown on the menu" are applied: the cards, details, Best Sellers and flavor
+   "From" prices all read p.price. Refreshed every 60 s and when the page comes back. */
+if (!WEB_ORDERS && MENU_FEED) {
+  let feedSig = '';
+  const loadFeed = async () => {
+    try {
+      const headers = { 'Content-Type': 'application/json', apikey: MENU_FEED.key };
+      if (/^eyJ/.test(MENU_FEED.key)) headers.Authorization = 'Bearer ' + MENU_FEED.key;
+      const res = await fetch(MENU_FEED.url + '/rest/v1/rpc/web_menu', { method: 'POST', headers, body: '{}' });
+      if (!res.ok) return;
+      const m = await res.json();
+      const sig = JSON.stringify((m.items || []).map(i => [i.slug, i.price, i.visible]));
+      if (sig === feedSig) return;
+      feedSig = sig;
+      const bySlug = {};
+      (m.items || []).forEach(i => { bySlug[i.slug] = i; });
+      products.forEach(p => {
+        const i = bySlug[p.id];
+        if (!i) return;
+        if (i.price !== null && i.price !== undefined) p.price = Number(i.price);
+        p.webHidden = i.visible === false;
+      });
+      renderMenu();
+      if (document.getElementById('pdetail').classList.contains('open')) pdRefresh();
+    } catch (e) { /* offline: the menu keeps the last prices it showed */ }
+  };
+  loadFeed();
+  setInterval(() => { if (document.visibilityState === 'visible') loadFeed(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadFeed(); });
+}
+
 renderMenu();
 const droppedOnLoad = loadCart();
 renderCart();
@@ -2372,6 +2411,8 @@ function pdRefresh() {
   const p = products.find(x => x.id === pdId);
   if (!p) return;
   const priced = canOrder(p);
+  // The price follows the live menu (POS prices) while the sheet is open.
+  document.getElementById('pd-price').textContent = priceText(p);
   document.getElementById('pd-qty').textContent = pdQty;
   document.querySelector('#pdetail .pd-qty').hidden = !priced;
   const add = document.getElementById('pd-add');
@@ -2386,6 +2427,8 @@ function pdShow(p) {
   document.getElementById('pd-title').textContent = p.name;
   document.getElementById('pd-ar-text').textContent = p.nameAr || ''; document.getElementById('pd-ar').hidden = !p.nameAr;
   const d = document.getElementById('pd-desc'); d.textContent = p.description || ''; d.hidden = !p.description;
+  // Arabic description under the English one (shown also when the item is sold out).
+  const da = document.getElementById('pd-desc-ar'); da.textContent = p.descriptionAr || ''; da.hidden = !p.descriptionAr;
   const m = document.getElementById('pd-meta'); m.textContent = p.meta || ''; m.hidden = !p.meta;
   document.getElementById('pd-price').textContent = priceText(p);
   const ing = ingredientsText(p);
@@ -2718,6 +2761,8 @@ syncCartUI();
       const bySlug = {};
       (m.items || []).forEach(i => { bySlug[i.slug] = i; });
       const sig = JSON.stringify(m.items || []);
+      // Prices of what is in the cart before this refresh (to tell the customer what changed).
+      const before = webMenuReady ? Object.keys(cart).reduce((o, id) => { const p = products.find(x => x.id === id); if (p) o[id] = p.price; return o; }, {}) : null;
       products.forEach(p => {
         const i = bySlug[p.id];
         p.webOrderable = !!(i && i.orderable);
@@ -2736,6 +2781,12 @@ syncCartUI();
         menuSig = sig;
         renderMenu();
         if (document.getElementById('pdetail').classList.contains('open')) pdRefresh();
+      }
+      if (before) {
+        const changed = Object.keys(before).filter(id => cart[id]).map(id => products.find(x => x.id === id))
+          .filter(p => p && typeof before[p.id] === 'number' && before[p.id] !== p.price && canOrder(p))
+          .map(p => ({ p, was: before[p.id] }));
+        if (changed.length) showPriceNotice(changed);
       }
       renderCart();
       applyOrdering(m.ordering);
@@ -2758,10 +2809,24 @@ syncCartUI();
     try { applyOrdering(await rpc('web_ordering_status', {})); }
     catch (e) { applyOrdering({ open: false, reason: 'kiosk_offline' }); }
   }
+  /* A changed price in an open cart: shown (old → new, new total); Send waits for "Accept". */
+  let priceAckNeeded = false;
+  function showPriceNotice(changed) {
+    const box = document.getElementById('cart-price-notice');
+    const total = products.reduce((s, p) => s + (cart[p.id] && canOrder(p) ? cart[p.id] * p.price : 0), 0);
+    box.innerHTML = `<p><b>${changed.length === 1 ? 'A price changed' : 'Prices changed'} since you added ${changed.length === 1 ? 'this item' : 'these items'}:</b></p>
+      <ul>${changed.map(c => `<li>${esc(c.p.name)}: <s>EGP ${c.was}</s> → <b>EGP ${c.p.price}</b></li>`).join('')}</ul>
+      <p>New total: <b id="cart-price-total">EGP ${total}</b></p>
+      <button type="button" class="cart-notice-ok" id="cart-price-ok">Accept the new total</button>`;
+    box.hidden = false;
+    priceAckNeeded = true;
+    document.getElementById('cart-price-ok').onclick = () => { priceAckNeeded = false; box.hidden = true; box.innerHTML = ''; syncSend(); };
+    syncSend();
+  }
   function syncSend() {
     const b = document.getElementById('send-btn');
     const label = document.getElementById('send-label');
-    b.disabled = sending || !open || !menuLoaded;
+    b.disabled = sending || !open || !menuLoaded || priceAckNeeded;
     label.textContent = sending ? 'Sending your order…' : 'Send order to the kiosk · cash on pickup';
   }
 
