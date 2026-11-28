@@ -819,6 +819,10 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
 
 /* ===== P41 website orders ===== */
 .pcard-kiosk{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.pcard-kiosk.pcard-off{padding:4px 10px;border:1px solid var(--border-gold);border-radius:var(--r-pill);background:rgba(201,166,106,.14);color:var(--text-secondary);font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.cart-notice{margin-bottom:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--border-gold);border-radius:var(--r-md);background:rgba(201,166,106,.12);color:var(--text-primary);font-size:.86rem;line-height:1.5}
+.cart-notice ul{margin:6px 0;padding-inline-start:18px}
+.cart-notice-ok{margin-top:6px;min-height:36px;padding:0 16px;border:1px solid var(--border-strong);border-radius:var(--r-pill);background:var(--surface);font-weight:700;cursor:pointer}
 .web-note,.web-review{margin:0 0 12px;padding:12px 14px;border-radius:var(--r-md);font-size:.86rem;line-height:1.45}
 .web-note{background:var(--bg-sunken);color:var(--ink-2);border:1px solid var(--border)}
 .web-review{background:var(--field-bg);border:1px solid var(--brand-gold);color:var(--ink)}
@@ -1079,6 +1083,7 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
     </button>
   </div>
   <div class="drawer-body">
+    <div class="cart-notice" id="cart-notice" role="alert" hidden></div>
     <div id="cart-items"></div>
 
     <div class="fulfillment" dir="ltr" role="radiogroup" aria-label="How would you like your order?">
@@ -1408,7 +1413,7 @@ const productOptions = {
     ]
   }
 };
-function isListed(p) { return !p.variantOf; }
+function isListed(p) { return !p.variantOf && !isWebHidden(p); }
 function baseOf(p) { return (p && p.variantOf && products.find(x => x.id === p.variantOf)) || p; }
 function optionsOf(p) { return productOptions[baseOf(p).id] || null; }
 function flavorOf(p) { const set = optionsOf(p); return (set && set.options.find(o => o.id === p.id)) || null; }
@@ -1416,8 +1421,9 @@ function flavorOf(p) { const set = optionsOf(p); return (set && set.options.find
 function flavorCard(p) {
   const set = productOptions[p.id];
   if (!set) return null;
-  const prices = set.options.map(o => products.find(x => x.id === o.id)).filter(isPriced).map(x => x.price);
-  return { title: set.title || p.name, count: set.options.length, swatches: set.options.map(o => o.swatch), from: prices.length ? Math.min(...prices) : null };
+  const shown = set.options.filter(o => !isWebHidden(products.find(x => x.id === o.id)));
+  const prices = shown.map(o => products.find(x => x.id === o.id)).filter(isPriced).map(x => x.price);
+  return { title: set.title || p.name, count: shown.length, swatches: shown.map(o => o.swatch), from: prices.length ? Math.min(...prices) : null };
 }
 function flavorText(o) { return o.note ? o.flavor + ' — ' + o.note : o.flavor; }
 
@@ -1452,6 +1458,20 @@ function isPriced(p) { return !!p && typeof p.price === 'number' && isFinite(p.p
 /* P41: with website orders, an item can be ordered only when the POS confirmed it
    (mapped, available, priced by the POS). Others stay visible, for viewing only. */
 function canOrder(p) { return isPriced(p) && (!WEB_ORDERS || p.webOrderable === true); }
+/* P41b: the manager's website switches («إدارة منيو الموقع»), read from the POS server with
+   the menu: p.webHidden (not shown) and p.webState (orderable | sold_out | paused | kiosk_only).
+   Until the server menu has loaded, a saved cart is kept as it is (nothing is judged yet). */
+let webMenuReady = false;
+function isWebHidden(p) { return !!(WEB_ORDERS && p && p.webHidden); }
+const WEB_STATE_LABEL = { sold_out: 'Sold out', paused: 'Ordering paused' };
+function webStateLabel(p) { return (WEB_ORDERS && p && WEB_STATE_LABEL[p.webState]) || ''; }
+function cartKeeps(p) { return WEB_ORDERS && !webMenuReady ? isPriced(p) && !isWebHidden(p) : canOrder(p); }
+/* Why an item left the cart, in the customer's words. */
+function unavailableReason(p) {
+  if (p.webState === 'sold_out') return 'sold out right now';
+  if (p.webState === 'paused') return 'online ordering for ' + categoryLabel(p.category) + ' is paused right now';
+  return 'no longer available online — you can order it at the kiosk';
+}
 function priceText(p) { return isPriced(p) ? money(p.price) : PRICE_PENDING; }
 const visibleCategories = categories.filter(c => !c.hidden);
 function categoryLabel(key) {
@@ -1531,7 +1551,7 @@ function productCardHTML(p, opts) {
         </div>
         <div class="pcard-foot">
           <span class="pcard-price${priced ? '' : ' is-pending'}">${esc(price)}</span>
-          ${!priced ? '' : !orderable ? '<span class="pcard-kiosk">At the kiosk</span>' : fc ? chooseControlHTML(p, title) : addControlHTML(p, opts.idPrefix)}
+          ${!priced ? '' : !orderable ? (webStateLabel(p) ? `<span class="pcard-kiosk pcard-off">${webStateLabel(p)}</span>` : '<span class="pcard-kiosk">At the kiosk</span>') : fc ? chooseControlHTML(p, title) : addControlHTML(p, opts.idPrefix)}
         </div>
       </div>
     </article>`;
@@ -1703,6 +1723,17 @@ function setQtyDisplays(id, qty) {
   if (best) best.textContent = qty;
 }
 
+/* P41b: names the items that became unavailable after they were added; the rest of the cart is kept. */
+function showCartNotice(list) {
+  const box = document.getElementById('cart-notice');
+  if (!box) return;
+  const items = list.map(p => `<li><b>${esc(p.name)}</b> — ${esc(unavailableReason(p))}</li>`).join('');
+  box.innerHTML = `<p>${list.length === 1 ? 'This item was' : 'These items were'} removed from your cart:</p><ul>${items}</ul><p>The rest of your order is kept.</p><button type="button" class="cart-notice-ok" onclick="hideCartNotice()">OK</button>`;
+  box.hidden = false;
+  showToast(list.length === 1 ? list[0].name + ' is no longer available online' : list.length + ' items are no longer available online');
+}
+function hideCartNotice() { const box = document.getElementById('cart-notice'); if (box) { box.hidden = true; box.innerHTML = ''; } }
+
 function renderCart() {
   if (!Object.keys(cart).length) gaCheckoutStarted = false; // the next cart is a new checkout
   let count = 0;
@@ -1710,7 +1741,13 @@ function renderCart() {
   const container = document.getElementById('cart-items');
   container.innerHTML = '';
 
-  Object.keys(cart).forEach(id => { if (!canOrder(products.find(p => p.id === id))) delete cart[id]; });
+  // An item that can no longer be ordered leaves the cart with an explanation; the rest stays.
+  const gone = [];
+  Object.keys(cart).forEach(id => {
+    const p = products.find(x => x.id === id);
+    if (!cartKeeps(p)) { if (p && WEB_ORDERS && webMenuReady) gone.push(p); delete cart[id]; }
+  });
+  if (gone.length) showCartNotice(gone);
   products.forEach(p => {
     const qty = cart[p.id] || 0;
     setQtyDisplays(p.id, qty);
@@ -1780,7 +1817,7 @@ function loadCart() {
     }
     Object.keys(d.items).forEach(id => {
       const p = products.find(x => x.id === id), q = Math.floor(Number(d.items[id]));
-      if (canOrder(p) && q >= 1) cart[id] = Math.min(q, 999); else dropped++;
+      if (cartKeeps(p) && q >= 1) cart[id] = Math.min(q, 999); else dropped++;
     });
     const o = d.order;
     if (o && ORDER_REF_RE.test(o.ref) && typeof o.sig === 'string' && Date.now() - o.at < ORDER_RETRY_WINDOW) pendingOrder = { ref: o.ref, at: o.at, sig: o.sig };
@@ -2194,7 +2231,7 @@ function pdRefresh() {
   add.disabled = !priced;
   add.innerHTML = priced
     ? `Add to Cart <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg> ${money(p.price * pdQty)}`
-    : isPriced(p) ? 'Order at the kiosk' : PRICE_PENDING;
+    : isPriced(p) ? (webStateLabel(p) || 'Order at the kiosk') : PRICE_PENDING;
 }
 /* Fills the sheet's text for product p (shared by openProduct and flavor changes). */
 function pdShow(p) {
@@ -2225,7 +2262,7 @@ function openProduct(id) {
   box.hidden = !set;
   box.innerHTML = set ? `
     <p class="pd-opt-label" id="pd-opt-label">${esc(set.label)}</p>
-    <div class="pd-opt-grid" role="radiogroup" aria-labelledby="pd-opt-label">${set.options.map(o => `
+    <div class="pd-opt-grid" role="radiogroup" aria-labelledby="pd-opt-label">${set.options.filter(o => o.id === id || !isWebHidden(products.find(x => x.id === o.id))).map(o => `
       <button class="pd-opt" type="button" role="radio" aria-checked="${o.id === id}" data-opt="${o.id}" onclick="pdSelect('${o.id}')">
         <i class="pd-swatch" style="background:${o.swatch}" aria-hidden="true"></i>
         <span><b>${esc(o.flavor)}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span>
@@ -2321,7 +2358,7 @@ function runSearch(raw) {
   if (!q) { browse.hidden = false; res.hidden = true; res.innerHTML = ''; return; }
   const hidden = new Set(categories.filter(c => c.hidden).map(c => c.category));
   // A matching flavor variant surfaces its base product's card (e.g. "pistachio" → the cheesecake card).
-  const hits = [...new Set(products.filter(p => !hidden.has(p.category) && [p.name, p.nameAr || '', categoryLabel(p.category), p.subcategory || '', p.meta || '', p.description || ''].some(s => fold(s).includes(q))).map(baseOf))];
+  const hits = [...new Set(products.filter(p => !hidden.has(p.category) && !isWebHidden(p) && [p.name, p.nameAr || '', categoryLabel(p.category), p.subcategory || '', p.meta || '', p.description || ''].some(s => fold(s).includes(q))).map(baseOf))];
   browse.hidden = true; res.hidden = false;
   res.innerHTML = `<div class="results-head"><h2>Search</h2><p>${hits.length} result${hits.length === 1 ? '' : 's'} for “${esc(raw.trim())}”</p></div>` +
     (hits.length ? `<div class="plist">${hits.map(p => productCardHTML(p, { variant: 'row' })).join('')}</div>` : '<p class="no-results">No matching items.</p>');
@@ -2521,23 +2558,38 @@ syncCartUI();
     return res.json();
   }
 
-  /* Prices and availability from the POS; unmapped items stay for viewing only. */
+  /* Prices and availability from the POS; unmapped items stay for viewing only.
+     P41b: the manager's switches come with it (shown / sold out / category paused), so a
+     change in the POS reaches this page on the next refresh, with no new website build. */
+  let menuSig = '';
   async function loadMenu() {
     try {
       const m = await rpc('web_menu', {});
       const bySlug = {};
       (m.items || []).forEach(i => { bySlug[i.slug] = i; });
+      const sig = JSON.stringify(m.items || []);
       products.forEach(p => {
         const i = bySlug[p.id];
         p.webOrderable = !!(i && i.orderable);
-        if (p.webOrderable) p.price = Number(i.price);
+        p.webHidden = !!(i && i.visible === false);
+        p.webState = i ? i.state || (i.orderable ? 'orderable' : 'kiosk_only') : 'kiosk_only';
+        // The POS price whenever the POS knows the item (also while it is sold out).
+        if (i && i.price !== null && i.price !== undefined) p.price = Number(i.price);
       });
       menuLoaded = true;
-      renderMenu();
+      webMenuReady = true;
+      // Re-draw only when something changed (keeps the customer's place in the menu).
+      if (sig !== menuSig) {
+        menuSig = sig;
+        renderMenu();
+        if (document.getElementById('pdetail').classList.contains('open')) pdRefresh();
+      }
       renderCart();
       applyOrdering(m.ordering);
     } catch (e) {
-      products.forEach(p => { p.webOrderable = false; });
+      // First load failed: nothing can be ordered (the saved cart is kept, not judged).
+      // A later refresh failing keeps the last known menu; ordering shows as paused.
+      if (!webMenuReady) products.forEach(p => { p.webOrderable = false; });
       applyOrdering({ open: false, reason: 'kiosk_offline' });
     }
   }
@@ -2595,6 +2647,7 @@ syncCartUI();
         setActive({ id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
         writeJson(PENDING_KEY, null);
         Object.keys(cart).forEach(k => delete cart[k]);
+        hideCartNotice();
         document.getElementById('customer-note').value = '';
         renderCart();
         toggleCart(false);
@@ -2628,7 +2681,22 @@ syncCartUI();
       }
       case 'challenge_required': rv.textContent = 'Please confirm you are not a robot, then tap Send again.'; showChallenge(pend.id); return;
       case 'ordering_closed': rv.hidden = true; applyOrdering({ open: false, reason: r.reason }); return;
-      case 'item_unavailable': rv.textContent = 'An item in your cart is no longer available online. Please remove it or order at the kiosk.'; loadMenu(); return;
+      case 'item_unavailable': {
+        // The server names each item and why; those leave the cart (explained), the rest stays.
+        rv.hidden = true;
+        const list = r.items || (r.slugs || []).map(slug => ({ slug, reason: 'kiosk_only' }));
+        list.forEach(u => {
+          const p = products.find(x => x.id === u.slug);
+          if (!p) return;
+          p.webOrderable = false;
+          p.webState = u.reason === 'hidden' ? 'kiosk_only' : u.reason;
+          if (u.reason === 'hidden') p.webHidden = true;
+        });
+        writeJson(PENDING_KEY, null);
+        renderMenu(); renderCart();
+        loadMenu();
+        return;
+      }
       case 'too_many_open_orders': rv.textContent = 'You already have two open orders. Please collect them first or ask at the kiosk.'; return;
       case 'rate_limited': rv.textContent = 'Too many attempts. Please wait a little or order at the kiosk.'; return;
       case 'conflict': writeJson(PENDING_KEY, null); rv.textContent = 'Your order changed while it was being sent. Please tap Send again.'; return;
@@ -2793,11 +2861,19 @@ syncCartUI();
   cashOnly();
   syncSend();
   loadMenu();
+  // The menu (prices + the manager's switches) is refreshed every 30 s while the page is
+  // visible, when the customer comes back to it, and when the cart opens.
+  setInterval(() => { if (document.visibilityState === 'visible') loadMenu(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadMenu(); });
   // While the cart is open, the kiosk state is re-checked every 30 s.
   const drawer = document.getElementById('cart-drawer');
+  let drawerWasOpen = false;
   new MutationObserver(() => {
+    const isOpen = drawer.classList.contains('open');
+    if (isOpen === drawerWasOpen) return;
+    drawerWasOpen = isOpen;
     clearInterval(pauseTimer);
-    if (drawer.classList.contains('open')) { checkOrdering(); pauseTimer = setInterval(checkOrdering, 30000); }
+    if (isOpen) { loadMenu(); pauseTimer = setInterval(checkOrdering, 30000); }
   }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
   // A submitted order keeps its number across reloads.
   const a = readJson(ACTIVE_KEY);
