@@ -760,7 +760,7 @@ html[lang="ar"] .total-box span:first-child{font-family:var(--sans);font-size:1.
 @media (min-width:768px){.sheet,#more-backdrop{display:none}}
 
 /* ---------- 12. Bottom navigation (mobile) ---------- */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:rgba(250,244,233,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:rgba(250,244,233,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
 .bn-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;text-decoration:none;color:var(--muted);font-family:var(--sans);font-size:.62rem;font-weight:600;letter-spacing:.02em;transition:color .25s}
 .bn-item svg.i{width:23px;height:23px}
 /* selected tab: brand green label + a short muted-gold tick above it */
@@ -814,7 +814,63 @@ html.menu-only .site-footer a.pay,
 html.menu-only .sheet-info{display:none!important}
 html.menu-only .pcard--row .pcard-text{padding-inline-end:0}
 html.menu-only .pd-info{padding-bottom:var(--s6)}
-html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
+html.menu-only .bottom-nav{grid-template-columns:repeat(4,1fr)}
+
+/* ---------- Marinette Club (its own tab: the membership card, rewards) ---------- */
+html.club-open .hero,html.club-open .catnav,html.club-open #browse,html.club-open #search-results,html.club-open .menu-only-notice{display:none!important}
+html:not(.club-open) .club-view{display:none}
+/* The header is fixed: the Club view starts below it. */
+.club-view{padding:calc(var(--header-h) + var(--s5)) 0 var(--s8)}
+.club-view:focus{outline:none}
+.club-head{text-align:center;margin-bottom:var(--s5)}
+.club-head .kicker{display:block;font-size:.64rem;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--accent-ink)}
+.club-head h2{margin-top:6px;font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,7vw,2.5rem);line-height:1.1;color:var(--display)}
+.club-card{position:relative;isolation:isolate;overflow:hidden;max-width:440px;margin:0 auto;padding:22px 24px 18px;border-radius:22px;color:var(--brand-cream);
+  background:radial-gradient(120% 150% at 100% 0%,#55684B 0%,#3E4B38 46%,#2B3526 100%);border:1px solid rgba(201,166,106,.6);
+  box-shadow:0 22px 44px rgba(26,33,23,.30)}
+.club-card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(220,192,138,.35);border-radius:16px;pointer-events:none}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* The existing monogram (green M, gold swirl) on a cream seal with a gold ring. */
+.club-mono{display:block;flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:var(--brand-cream) var(--logo-mark) center/74% no-repeat;background-blend-mode:multiply;
+  box-shadow:0 0 0 2px #C9A66A,0 0 0 6px rgba(201,166,106,.22)}
+.cc-brand{text-align:right;font-family:var(--serif);font-size:1.2rem;font-weight:600;letter-spacing:.02em;line-height:1.1}
+.cc-brand small{display:block;font-family:var(--sans);font-size:.58rem;font-weight:700;letter-spacing:.38em;text-transform:uppercase;color:var(--accent-on-dark)}
+.cc-balance{margin-top:18px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cc-label{flex-basis:100%;font-size:.6rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-on-dark)}
+.cc-balance b{font-family:var(--serif);font-weight:600;font-size:3.2rem;line-height:1;color:#FBF4E6;font-variant-numeric:tabular-nums}
+.cc-balance .cc-unit{font-size:.9rem;font-weight:700;letter-spacing:.08em;color:var(--brand-cream);opacity:.85}
+.cc-progress{margin-top:14px;height:9px;border-radius:999px;background:rgba(241,231,213,.16);overflow:hidden}
+.cc-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#B8955A,#E9D3A2);transition:width .6s var(--ease)}
+.cc-next{margin-top:9px;font-size:.86rem;font-weight:600;line-height:1.4;color:var(--brand-cream)}
+.cc-foot{margin-top:16px;padding-top:10px;border-top:1px solid rgba(220,192,138,.28);display:flex;justify-content:space-between;gap:10px;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-on-dark)}
+.club-note{max-width:440px;margin:14px auto 0;padding:12px 16px;border:1px solid var(--border-gold);border-radius:var(--r-md);background:rgba(201,166,106,.12);color:var(--text-primary);font-size:.88rem;line-height:1.5;text-align:center}
+.club-section{max-width:640px;margin:var(--s6) auto 0}
+.club-section h3{font-family:var(--serif);font-weight:600;font-size:1.45rem;color:var(--display)}
+.club-section .club-sub{margin-top:2px;color:var(--muted);font-size:.86rem}
+.club-rewards{margin-top:var(--s4);display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);padding:0;list-style:none}
+.cr{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.cr-media{position:relative;aspect-ratio:1/1;background:var(--bg-secondary);overflow:hidden}
+.cr-media .pimg{width:100%;height:100%;object-fit:cover}
+.cr-media .ph{height:100%}
+.cr-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.cr-body b{font-size:.9rem;line-height:1.25;color:var(--text-primary)}
+.cr-cost{font-size:.78rem;font-weight:800;color:var(--accent-ink);letter-spacing:.02em}
+.cr-state{font-size:.74rem;font-weight:600;color:var(--muted)}
+.cr.is-ready{border-color:var(--border-gold);box-shadow:inset 0 0 0 1px rgba(201,166,106,.5)}
+.cr.is-ready .cr-state{color:var(--brand-green)}
+.club-how{margin-top:var(--s3);padding-inline-start:20px;color:var(--text-secondary);font-size:.9rem;line-height:1.6}
+.club-history{margin-top:var(--s3);padding:0;list-style:none;border-top:1px solid var(--line)}
+.club-history li{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line-soft);font-size:.88rem}
+.club-history .pos{color:var(--brand-green);font-weight:700}.club-history .neg{color:var(--accent-ink);font-weight:700}
+.club-soon{max-width:460px;margin:0 auto;padding:var(--s6) var(--s5);text-align:center;border:1px dashed var(--border-gold);border-radius:var(--r-lg);background:var(--surface)}
+.club-soon p{margin-top:var(--s2);color:var(--text-secondary)}
+.club-soon .soon-badge{display:inline-block;margin-top:var(--s4)}
+@media (min-width:768px){.club-rewards{grid-template-columns:repeat(4,1fr)}.club-section{max-width:900px}}
+.pcard-pts{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;background:rgba(201,166,106,.16);color:var(--accent-ink);font-size:.7rem;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.pcard-pts svg{width:11px;height:11px;fill:currentColor;stroke:none}
+.pcard-ptsline{margin-top:5px;line-height:1}
+.cart-points{margin-top:6px;font-size:.84rem;font-weight:700;line-height:1.4;color:var(--accent-ink)}
+.cart-points svg{display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;fill:currentColor;stroke:none}
 
 
 /* ===== P41 website orders ===== */
@@ -855,6 +911,8 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
 .ws-note{margin:0 0 12px;font-size:.84rem;color:var(--ink-2)}
 .ws-pill{position:fixed;left:50%;bottom:18px;z-index:70;transform:translateX(-50%);padding:12px 18px;border:0;border-radius:999px;background:var(--brand-green-deep);color:var(--brand-cream);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .ws-pill[hidden]{display:none}
+/* Phones: above the bottom navigation (it used to cover the middle tabs). */
+@media (max-width:767px){.ws-pill{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .ws-others{margin:4px 0 8px;font-size:.84rem;color:var(--ink-2);text-align:center}
 .ws-others[hidden]{display:none}
 .ws-others button{margin:6px 4px 0;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
@@ -874,6 +932,7 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
     <a href="#top">Home</a>
     <a href="#bestsellers">Best Sellers</a>
     <a href="#menu">Menu</a>
+    <a href="#club">Marinette Club</a>
   </nav>
   <div class="header-actions">
     <button class="icon-btn search-btn" type="button" onclick="toggleSearch()" aria-expanded="false" aria-controls="search-panel" aria-label="Search the menu">
@@ -1020,6 +1079,8 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
     <div id="menu-sections"></div>
   </div>
   <section id="search-results" class="section" hidden></section>
+  <!-- ============ MARINETTE CLUB (its own tab; filled by renderClub) ============ -->
+  <section class="club-view" id="club" aria-labelledby="club-title" tabindex="-1"></section>
   <noscript><p style="text-align:center;padding:48px 0;color:#5F6857">Please enable JavaScript to view the menu.</p></noscript>
 </main>
 
@@ -1138,6 +1199,7 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
   </div>
   <div class="drawer-foot">
     <div class="total-box"><span>Total</span><span id="cart-total">0 EGP</span></div>
+    <p class="cart-points" id="cart-points" hidden></p>
     <div class="web-note" id="web-pause" role="status" hidden></div>
     <div class="web-review" id="web-review" role="alert" hidden></div>
     <div class="web-turnstile" id="web-turnstile" hidden></div>
@@ -1209,6 +1271,9 @@ html.menu-only .bottom-nav{grid-template-columns:repeat(3,1fr)}
   </a>
   <a class="bn-item" id="bn-menu" href="#catnav">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Menu
+  </a>
+  <a class="bn-item" id="bn-club" href="#club" aria-label="Marinette Club">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Club
   </a>
   <button class="bn-item bn-cart" type="button" onclick="toggleCart(true)" aria-label="Open cart">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Cart
@@ -1543,6 +1608,7 @@ function productCardHTML(p, opts) {
       <div class="pcard-body">
         <div class="pcard-text" data-detail>
           <h3 class="pcard-title"><button class="pcard-open" type="button" data-detail>${esc(title)}</button></h3>
+          ${!fc && clubPointsHTML(p) ? `<p class="pcard-ptsline">${clubPointsHTML(p)}</p>` : ''}
           ${p.nameAr ? `<p class="pcard-ar"><bdi lang="ar">${esc(p.nameAr)}</bdi></p>` : ''}
           ${fc ? `<p class="pcard-flavors"><span class="pcard-dots" aria-hidden="true">${fc.swatches.map(c => `<i style="background:${c}"></i>`).join('')}</span>${fc.count} Flavors Available</p>` : ''}
           ${ingredientsText(p) ? `<p class="pcard-ing">${esc(ingredientsText(p))}</p>` : ''}
@@ -1776,6 +1842,11 @@ function renderCart() {
     container.innerHTML = '<div class="empty-msg">Your cart is empty.</div>';
   }
 
+  // Marinette Club: the points this cart earns once it is paid and collected.
+  const pts = WEB_ORDERS ? products.reduce((s, p) => s + (cart[p.id] && canOrder(p) ? cart[p.id] * (p.webPoints || 0) : 0), 0) : 0;
+  const ptsBox = document.getElementById('cart-points');
+  ptsBox.hidden = !(pts > 0);
+  ptsBox.innerHTML = pts > 0 ? STAR_SVG + "You'll earn <b>" + pts + '</b> Marinette Club points with this order' : '';
   document.getElementById('cart-count').textContent = count;
   document.getElementById('cart-total').textContent = total + ' EGP';
   saveCart();
@@ -2124,6 +2195,83 @@ function sendOrder() {
 }
 
 
+
+/* ============ Marinette Club ============
+   Its own tab (header link and bottom-nav "Club"): the membership card (balance and progress
+   to the next reward), the eight rewards and how it works. The data comes from the POS server
+   (web_menu: points per item and the rewards; club_status: this device's member card). */
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+const club = { rewards: [], status: null };
+function clubPointsHTML(p) {
+  return WEB_ORDERS && p && (p.webPoints || 0) > 0 && canOrder(p)
+    ? `<span class="pcard-pts" title="Marinette Club points for each one">${STAR_SVG}${p.webPoints} pts</span>` : '';
+}
+function clubRewardName(r) { const p = r.slug && products.find(x => x.id === r.slug); return p ? p.name : r.product_name; }
+function renderClub() {
+  const view = document.getElementById('club');
+  if (!WEB_ORDERS) {
+    view.innerHTML = `<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>
+      <div class="club-soon"><span class="club-mono" style="margin:0 auto" aria-hidden="true"></span>
+      <p>Earn points with every eligible purchase.</p><span class="soon-badge">Coming soon</span></div>`;
+    return;
+  }
+  const st = club.status || {};
+  const member = st.member === true;
+  const balance = member ? st.balance : 0;
+  const rewards = club.rewards.slice().sort((a, b) => a.cost - b.cost || a.slot - b.slot);
+  const next = rewards.find(r => r.cost > balance);
+  const pct = next ? Math.max(0, Math.min(100, Math.round(100 * balance / next.cost))) : 100;
+  const nextText = !rewards.length ? 'Rewards are coming soon.'
+    : next ? `<b>${next.cost - balance}</b> points to a free ${esc(clubRewardName(next))}`
+    : 'Every reward is ready to redeem at the kiosk.';
+  const card = `
+    <div class="club-card" role="group" aria-label="Your Marinette Club card">
+      <div class="cc-top"><span class="club-mono" aria-hidden="true"></span><span class="cc-brand">Marinette<small>Club</small></span></div>
+      <div class="cc-balance"><span class="cc-label">Points balance</span><b id="club-balance">${balance}</b><span class="cc-unit">pts</span></div>
+      ${next ? `<div class="cc-progress" role="progressbar" aria-label="Progress to your next reward" aria-valuemin="0" aria-valuemax="${next.cost}" aria-valuenow="${Math.max(0, balance)}"><i style="width:${pct}%"></i></div>` : ''}
+      <p class="cc-next" id="club-next">${nextText}</p>
+      <div class="cc-foot"><span>${member ? 'Member · ' + esc(st.phone_hint || '') : 'Your card'}</span><span>French Bakery</span></div>
+    </div>`;
+  const notes = (member && st.pending > 0 ? `<p class="club-note" id="club-pending">+${st.pending} points on the way — added when you pay and collect your order.</p>` : '')
+    + (!member ? '<p class="club-note">Your points appear here after your first online order. They are added when you pay and collect it at the kiosk.</p>' : '');
+  const list = club.rewards.slice().sort((a, b) => a.slot - b.slot).map(r => {
+    const p = r.slug && products.find(x => x.id === r.slug);
+    const ready = member && balance >= r.cost;
+    return `<li class="cr${ready ? ' is-ready' : ''}" data-reward="${r.slot}">
+      <div class="cr-media">${p ? mediaHTML(p, null, 'thumb') : '<div class="ph" aria-hidden="true"><span class="ph-mark">M</span></div>'}</div>
+      <div class="cr-body"><b>${esc(clubRewardName(r))}</b><span class="cr-cost">${r.cost} pts</span>
+      <span class="cr-state">${ready ? 'Ready · redeem at the kiosk' : (r.cost - balance) + ' more points'}</span></div></li>`;
+  }).join('');
+  const hist = member && st.history && st.history.length ? `<section class="club-section" aria-labelledby="club-hist"><h3 id="club-hist">Recent activity</h3>
+    <ul class="club-history">${st.history.map(h => `<li><span>${h.kind === 'earn' ? 'Order ' + esc(h.label || '') : h.kind === 'redeem' ? 'Reward · ' + esc(h.label || '') : 'Returned item'}</span>
+      <span class="${h.points > 0 ? 'pos' : 'neg'}">${h.points > 0 ? '+' : ''}${h.points} pts</span></li>`).join('')}</ul></section>` : '';
+  view.innerHTML = `<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>
+    ${card}${notes}
+    <section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Rewards</h3>
+      <p class="club-sub">${club.rewards.length} rewards · redeem at the kiosk with your mobile number</p>
+      <ul class="club-rewards">${list}</ul></section>
+    ${hist}
+    <section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works</h3>
+      <ol class="club-how"><li>Look for <b>★ pts</b> on eligible items — your cart shows the points you will earn.</li>
+      <li>Points are added once, when you pay and collect your order at the kiosk.</li>
+      <li>Give your mobile number at the kiosk to redeem a reward.</li></ol></section>`;
+}
+function clubIsOpen() { return document.documentElement.classList.contains('club-open'); }
+function openClub() {
+  document.documentElement.classList.add('club-open');
+  renderClub();
+  window.scrollTo(0, 0);
+  window.dispatchEvent(new Event('scroll'));
+  if (window.webClubRefresh) window.webClubRefresh();
+}
+function closeClub() { document.documentElement.classList.remove('club-open'); window.dispatchEvent(new Event('scroll')); }
+// The Club tab: any other in-page link (Home, Menu, a category) goes back to the menu.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  if (a.getAttribute('href') === '#club') { e.preventDefault(); history.replaceState(null, '', '#club'); openClub(); }
+  else if (clubIsOpen()) closeClub();
+}, true);
 
 renderMenu();
 const droppedOnLoad = loadCart();
@@ -2477,7 +2625,9 @@ syncCartUI();
     header.classList.toggle('is-scrolled', window.scrollY > 40);
     catnav.classList.toggle('is-stuck', catnav.getBoundingClientRect().top <= header.offsetHeight + 1);
     const inMenu = window.scrollY > window.innerHeight * 0.55;
-    bnHome.classList.toggle('is-on', !inMenu); bnMenu.classList.toggle('is-on', inMenu);
+    const inClub = document.documentElement.classList.contains('club-open');
+    bnHome.classList.toggle('is-on', !inMenu && !inClub); bnMenu.classList.toggle('is-on', inMenu && !inClub);
+    document.getElementById('bn-club').classList.toggle('is-on', inClub);
     if (document.getElementById('browse').hidden) return;
     const y = header.offsetHeight + catnav.offsetHeight + 60;
     let cur = null;
@@ -2573,11 +2723,14 @@ syncCartUI();
         p.webOrderable = !!(i && i.orderable);
         p.webHidden = !!(i && i.visible === false);
         p.webState = i ? i.state || (i.orderable ? 'orderable' : 'kiosk_only') : 'kiosk_only';
+        p.webPoints = i ? Number(i.points) || 0 : 0;   // Marinette Club points per unit
         // The POS price whenever the POS knows the item (also while it is sold out).
         if (i && i.price !== null && i.price !== undefined) p.price = Number(i.price);
       });
       menuLoaded = true;
       webMenuReady = true;
+      club.rewards = (m.club && m.club.rewards) || [];
+      if (clubIsOpen()) renderClub();
       // Re-draw only when something changed (keeps the customer's place in the menu).
       if (sig !== menuSig) {
         menuSig = sig;
@@ -2857,6 +3010,20 @@ syncCartUI();
   window.webStatusClose = () => { writeJson(ACTIVE_KEY, null); clearTimeout(statusTimer); document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = true; };
   window.webSubmit = webSubmit;
 
+  /* ---- Marinette Club card: the device proves who it is with its own order tokens ---- */
+  async function refreshClub() {
+    const mine = (readJson(MINE_KEY) || []).filter(m => m && m.id && m.token).slice(-10);
+    if (!mine.length) { club.status = { member: false }; if (clubIsOpen()) renderClub(); return; }
+    try {
+      const r = await rpc('club_status', { p_orders: mine.map(m => ({ id: m.id, token: m.token })) });
+      if (r && r.ok) { club.status = r; if (r.rewards) club.rewards = r.rewards; }
+    } catch (e) { /* offline: keep the last card */ }
+    if (clubIsOpen()) renderClub();
+  }
+  window.webClubRefresh = refreshClub;
+  // While the Club tab is open, the card follows collections and returns.
+  setInterval(() => { if (clubIsOpen() && document.visibilityState === 'visible') refreshClub(); }, 10000);
+
   document.documentElement.classList.remove('menu-only');
   cashOnly();
   syncSend();
@@ -2875,6 +3042,7 @@ syncCartUI();
     clearInterval(pauseTimer);
     if (isOpen) { loadMenu(); pauseTimer = setInterval(checkOrdering, 30000); }
   }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+  if (location.hash === '#club') openClub();
   // A submitted order keeps its number across reloads.
   const a = readJson(ACTIVE_KEY);
   if (a && !a.ended && Date.now() - a.at < 24 * 3600e3) showStatus();
