@@ -786,6 +786,27 @@ html[lang="ar"] .total-box span:first-child{font-family:var(--sans);font-size:1.
 .site-footer a.pay{display:block;width:fit-content;margin:var(--s5) auto 0;padding-bottom:3px;border-bottom:1px solid rgba(220,192,138,.5);text-decoration:none;color:var(--accent-on-dark);font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;transition:color .25s,border-color .25s}
 .site-footer a.pay:hover{color:var(--brand-cream);border-color:var(--brand-cream)}
 .site-footer small{display:block;margin-top:var(--s6);color:var(--text-on-dark-2);opacity:.76;font-size:.66rem;letter-spacing:.14em}
+/* Footer details (address, call, email, hours), contact buttons and policy links */
+.ft-info{display:grid;grid-template-columns:1fr;gap:var(--s5);max-width:920px;margin:var(--s7) auto 0}
+.ft-lbl{display:block;font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-on-dark)}
+.ft-val{display:block;margin-top:6px;color:var(--text-on-dark);font-size:.9rem;font-weight:600;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+a.ft-val{text-decoration:underline;text-decoration-color:rgba(220,192,138,.4);text-underline-offset:4px;transition:color .25s,text-decoration-color .25s}
+a.ft-val:hover{color:var(--accent-on-dark);text-decoration-color:var(--accent-on-dark)}
+.ft-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s3);margin-top:var(--s6)}
+.ft-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 16px;border:1px solid var(--border-gold);border-radius:var(--r-pill);color:var(--brand-cream);text-decoration:none;text-align:left;transition:background .25s,border-color .25s,color .25s}
+.ft-btn svg.i{width:22px;height:22px;flex:0 0 auto}
+.ft-btn span{font-size:.92rem;font-weight:700;line-height:1.15}
+.ft-btn span small{display:block;margin:0;font-size:.58rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:inherit;opacity:.75}
+.ft-btn:hover{border-color:var(--brand-cream);background:rgba(241,231,213,.06)}
+.ft-btn--wa{background:var(--brand-gold);border-color:var(--brand-gold);color:var(--text-on-accent)}
+.ft-btn--wa:hover{background:#D9B87D;border-color:#D9B87D}
+.ft-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;max-width:920px;margin:var(--s6) auto 0;padding-top:var(--s5);border-top:1px solid rgba(220,192,138,.22)}
+.ft-legal a{color:var(--text-on-dark-2);font-size:.8rem;font-weight:600;text-decoration:none;transition:color .25s}
+.ft-legal a:hover{color:var(--accent-on-dark);text-decoration:underline;text-underline-offset:4px}
+.site-footer a:focus-visible{outline:2px solid var(--accent-on-dark);outline-offset:3px;border-radius:4px}
+.ft-email{overflow-wrap:normal}   /* wraps only after the "@" (<wbr>), never mid-word */
+@media (min-width:768px){.ft-info{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:var(--s5)}}
+.ft-btn[hidden]{display:none}
 @media (min-width:768px){.site-footer{padding-bottom:var(--s8)}}
 
 /* ---------- 14. Reduced motion ---------- */
@@ -875,6 +896,44 @@ html:not(.club-open) .club-view{display:none}
 .pcard-ptsline{margin-top:5px;line-height:1}
 .cart-points{margin-top:6px;font-size:.84rem;font-weight:700;line-height:1.4;color:var(--accent-ink)}
 .cart-points svg{display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;fill:currentColor;stroke:none}
+/* P41e · digital visits: the card, joining and recovery, gift choice, the cart message */
+.cc-dots{display:flex;gap:7px;margin-top:14px}
+.cc-dots i{flex:1;height:10px;border-radius:999px;background:rgba(241,231,213,.16)}
+.cc-dots i.on{background:linear-gradient(90deg,#B8955A,#E9D3A2)}
+.cc-spend{margin-top:10px;font-size:.86rem;font-weight:600;line-height:1.4;color:var(--brand-cream)}
+.cc-spend b{color:#FBF4E6}
+.cc-pitch{margin-top:16px;font-size:.95rem;line-height:1.5;color:var(--brand-cream)}
+.club-actions{max-width:440px;margin:16px auto 0;display:flex;flex-direction:column;gap:8px;text-align:center}
+.club-btn{display:block;width:100%;padding:14px 18px;border:0;border-radius:999px;background:var(--brand-green);color:#fff;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+.club-btn:disabled{opacity:.6;cursor:default}
+.club-btn--quiet{background:var(--surface);color:var(--brand-green);border:1px solid var(--brand-green)}
+.club-link{background:none;border:0;padding:6px;font:inherit;font-size:.88rem;font-weight:700;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.club-fine{font-size:.8rem;line-height:1.45;color:var(--muted)}
+.club-form{max-width:440px;margin:12px auto 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.club-form label{font-size:.86rem;font-weight:700;color:var(--text-primary)}
+.club-form input{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);font:600 1.05rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.club-msg{max-width:440px;margin:10px auto 0;font-size:.86rem;font-weight:600;text-align:center;color:var(--accent-ink)}
+.club-msg.ok{color:var(--brand-green)}
+.club-unlock{max-width:640px;margin:16px auto 0;padding:14px 16px;border:1px solid var(--border-gold);border-radius:var(--r-lg);background:rgba(201,166,106,.14);text-align:center}
+.club-unlock h3{font-family:var(--serif);font-size:1.3rem;color:var(--display)}
+.club-unlock p{margin-top:4px;font-size:.88rem;line-height:1.5;color:var(--text-secondary)}
+.club-code{max-width:440px;margin:16px auto 0;padding:14px 16px;border:1px dashed var(--brand-green);border-radius:var(--r-md);background:var(--surface);text-align:center}
+.club-code b{display:block;margin:6px 0;font:700 1.35rem/1.3 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--text-primary);user-select:all}
+.club-code p{font-size:.8rem;line-height:1.45;color:var(--text-secondary)}
+.cr.is-locked .cr-media{opacity:.55}
+.cr.is-chosen{border-color:var(--brand-green);box-shadow:inset 0 0 0 2px var(--brand-green)}
+.cr-pick{margin-top:6px;padding:8px 10px;border:1px solid var(--brand-green);border-radius:999px;background:var(--surface);color:var(--brand-green);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+.cr.is-chosen .cr-pick{background:var(--brand-green);color:#fff}
+.cart-club{margin-top:8px;padding:10px 12px;border-radius:var(--r-md);background:rgba(201,166,106,.13);font-size:.84rem;line-height:1.45;color:var(--text-primary)}
+.cart-club[data-kind="excluded"],.cart-club[data-kind="guest"]{background:var(--bg-secondary);color:var(--text-secondary)}
+.cart-club svg{display:inline-block;width:14px;height:14px;margin-inline-end:5px;vertical-align:-2px;fill:currentColor;stroke:none}
+.cart-club a{color:var(--accent-ink);font-weight:700}
+.cart-gift{margin:8px 0 0;padding:8px 0 0;border:0;border-top:1px solid var(--line-soft)}
+.cart-gift legend{font-weight:800;font-size:.84rem}
+.cart-gift label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}
+.cart-gift label span{flex:1}
+.cart-gift .free{font-weight:800;color:var(--brand-green)}
+.ws-gift{color:var(--brand-green);font-weight:700}
 
 
 /* ===== P41 website orders ===== */
@@ -1091,8 +1150,48 @@ html:not(.club-open) .club-view{display:none}
 <!-- ============ FOOTER ============ -->
 <footer class="site-footer ltr">
   <span class="logo-plate"><span class="brand-logo" role="img" aria-label="Marinette French Bakery"></span></span>
+
+  <div class="ft-info">
+    <div class="ft-item">
+      <span class="ft-lbl">Visit Us</span>
+      <!-- TODO: replace this search link with the kiosk's exact Google Maps pin (Share → Copy link). -->
+      <a class="ft-val" href="https://www.google.com/maps/search/?api=1&amp;query=British+University+El+Shorouk+Cairo+Egypt" target="_blank" rel="noopener">British University, El Shorouk,<br>Cairo, Egypt</a>
+    </div>
+    <div class="ft-item">
+      <span class="ft-lbl">Call</span>
+      <a class="ft-val" href="tel:+201114535096" dir="ltr">0111 453 5096</a>
+    </div>
+    <div class="ft-item">
+      <span class="ft-lbl">Email</span>
+      <a class="ft-val ft-email" href="mailto:marinettebakery.egypt@gmail.com">marinettebakery.egypt@<wbr>gmail.com</a>
+    </div>
+    <div class="ft-item">
+      <span class="ft-lbl">Hours</span>
+      <span class="ft-val">8:00 AM – 4:00 PM</span>
+    </div>
+  </div>
+
+  <div class="ft-actions">
+    <a class="ft-btn ft-btn--wa" href="https://wa.me/201149964723?text=Hello%20Marinette!" target="_blank" rel="noopener">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M9 10h6M9 13.5h4"/></svg>
+      <span><small>Chat on</small>WhatsApp</span>
+    </a>
+    <!-- TODO: paste the Marinette Talabat store URL into href (currently a placeholder "#"). -->
+    <a class="ft-btn" href="#" target="_blank" rel="noopener" hidden>
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span><small>Order on</small>Talabat</span>
+    </a>
+  </div>
+
   <a class="pay" href="https://wa.me/201149964723?text=Hello%20Marinette%20%E2%80%94%20I%20want%20to%20pay%20via%20InstaPay" target="_blank" rel="noopener">Pay via InstaPay</a>
-  <small>MARINETTE FRENCH BAKERY</small>
+
+  <nav class="ft-legal" aria-label="Legal">
+    <a href="terms.html">Terms &amp; Conditions</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="refund.html">Refund Policy</a>
+    <a href="shipping.html">Pickup &amp; Shipping Policy</a>
+  </nav>
+  <small>© 2026 MARINETTE FRENCH BAKERY</small>
 </footer>
 
 <!-- ============ PRODUCT DETAIL ============ -->
@@ -1205,7 +1304,7 @@ html:not(.club-open) .club-view{display:none}
   </div>
   <div class="drawer-foot">
     <div class="total-box"><span>Total</span><span id="cart-total">0 EGP</span></div>
-    <p class="cart-points" id="cart-points" hidden></p>
+    <div class="cart-club" id="cart-club" role="status" hidden></div>
     <div class="web-note" id="web-pause" role="status" hidden></div>
     <div class="web-review" id="web-review" role="alert" hidden></div>
     <div class="web-turnstile" id="web-turnstile" hidden></div>
@@ -1614,7 +1713,6 @@ function productCardHTML(p, opts) {
       <div class="pcard-body">
         <div class="pcard-text" data-detail>
           <h3 class="pcard-title"><button class="pcard-open" type="button" data-detail>${esc(title)}</button></h3>
-          ${!fc && clubPointsHTML(p) ? `<p class="pcard-ptsline">${clubPointsHTML(p)}</p>` : ''}
           ${p.nameAr ? `<p class="pcard-ar"><bdi lang="ar">${esc(p.nameAr)}</bdi></p>` : ''}
           ${fc ? `<p class="pcard-flavors"><span class="pcard-dots" aria-hidden="true">${fc.swatches.map(c => `<i style="background:${c}"></i>`).join('')}</span>${fc.count} Flavors Available</p>` : ''}
           ${ingredientsText(p) ? `<p class="pcard-ing">${esc(ingredientsText(p))}</p>` : ''}
@@ -1848,11 +1946,8 @@ function renderCart() {
     container.innerHTML = '<div class="empty-msg">Your cart is empty.</div>';
   }
 
-  // Marinette Club: the points this cart earns once it is paid and collected.
-  const pts = WEB_ORDERS ? products.reduce((s, p) => s + (cart[p.id] && canOrder(p) ? cart[p.id] * (p.webPoints || 0) : 0), 0) : 0;
-  const ptsBox = document.getElementById('cart-points');
-  ptsBox.hidden = !(pts > 0);
-  ptsBox.innerHTML = pts > 0 ? STAR_SVG + "You'll earn <b>" + pts + '</b> Marinette Club points with this order' : '';
+  // Marinette Club: does this cart earn a visit, add spend only, or hold only excluded items?
+  renderCartClub();
   document.getElementById('cart-count').textContent = count;
   document.getElementById('cart-total').textContent = total + ' EGP';
   saveCart();
@@ -2202,66 +2297,172 @@ function sendOrder() {
 
 
 
-/* ============ Marinette Club ============
-   Its own tab (header link and bottom-nav "Club"): the membership card (balance and progress
-   to the next reward), the eight rewards and how it works. The data comes from the POS server
-   (web_menu: points per item and the rewards; club_status: this device's member card). */
+/* ============ Marinette Club · digital visits (P41e) ============
+   Its own tab (header link and bottom-nav "Club"). Free membership, no SMS: this browser keeps
+   a random member token (CLUB_KEY); a private recovery code moves the card to another device.
+   Every paid and collected online order with an eligible item is one visit (at most one a day);
+   five visits unlock one gift for the next order, chosen from the gifts the cycle's eligible
+   spend reaches. The server counts everything (web_menu: eligible items and the gifts;
+   club_status: this browser's card). The order's phone number is never the membership. */
 const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
-const club = { rewards: [], status: null };
-function clubPointsHTML(p) {
-  return WEB_ORDERS && p && (p.webPoints || 0) > 0 && canOrder(p)
-    ? `<span class="pcard-pts" title="Marinette Club points for each one">${STAR_SVG}${p.webPoints} pts</span>` : '';
-}
-function clubRewardName(r) { const p = r.slug && products.find(x => x.id === r.slug); return p ? p.name : r.product_name; }
+const GIFT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v3H4zM5 13h14v8H5zM11 10h2v11h-2zM12 10c-2-4-6-5-6-2 0 1.5 2 2 6 2zm0 0c2-4 6-5 6-2 0 1.5-2 2-6 2z"/></svg>';
+const CLUB_KEY = 'marinette.club.member.v1';   // { token, member_no }: this browser's card only
+const club = { gifts: [], target: 5, status: null, chosenGift: null, code: null, codeFresh: false, mode: '', msg: '', msgOk: false, busy: false };
+function clubMember() { try { const v = JSON.parse(localStorage.getItem(CLUB_KEY) || 'null'); return v && /^[0-9a-f]{64}$/.test(v.token || '') ? v : null; } catch (e) { return null; } }
+function clubToken() { const m = clubMember(); return m ? m.token : null; }
+function clubSave(r) { try { localStorage.setItem(CLUB_KEY, JSON.stringify({ token: r.token, member_no: r.member_no })); } catch (e) {} }
+function clubForget() { try { localStorage.removeItem(CLUB_KEY); } catch (e) {} }
+const clubEgp = v => 'EGP ' + Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function giftProduct(g) { return g && g.slug ? products.find(x => x.id === g.slug) : null; }
+function giftName(g) { const p = giftProduct(g); return p ? p.name : (g && g.name) || ''; }
+function giftTier(g) { return Number(g.min_spend) > 0 ? 'Cycle spend ' + clubEgp(g.min_spend) + '+' : 'Base gift'; }
+function clubDots(n, target) { let h = ''; for (let i = 0; i < target; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>'; return '<div class="cc-dots" aria-hidden="true">' + h + '</div>'; }
+/* The gifts this member can choose now (a completed cycle), and the chosen one if still valid. */
+function clubChoices() { const st = club.status; return st && st.member && st.unlocked && !st.reserved ? (st.unlocked.gifts || []) : []; }
+function clubChosen() { return clubChoices().find(g => g.slot === club.chosenGift) || null; }
+function clubChoose(slot) { club.chosenGift = club.chosenGift === slot ? null : slot; renderCartClub(); if (clubIsOpen()) renderClub(); }
+
 function renderClub() {
   const view = document.getElementById('club');
   if (!WEB_ORDERS) {
-    view.innerHTML = `<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>
-      <div class="club-soon"><span class="club-mono" style="margin:0 auto" aria-hidden="true"></span>
-      <p>Earn points with every eligible purchase.</p><span class="soon-badge">Coming soon</span></div>`;
+    view.innerHTML = '<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>'
+      + '<div class="club-soon"><span class="club-mono" style="margin:0 auto" aria-hidden="true"></span>'
+      + '<p>Collect visits with your purchases and choose a free gift.</p><span class="soon-badge">Coming soon</span></div>';
     return;
   }
   const st = club.status || {};
   const member = st.member === true;
-  const balance = member ? st.balance : 0;
-  const rewards = club.rewards.slice().sort((a, b) => a.cost - b.cost || a.slot - b.slot);
-  const next = rewards.find(r => r.cost > balance);
-  const pct = next ? Math.max(0, Math.min(100, Math.round(100 * balance / next.cost))) : 100;
-  const nextText = !rewards.length ? 'Rewards are coming soon.'
-    : next ? `<b>${next.cost - balance}</b> points to a free ${esc(clubRewardName(next))}`
-    : 'Every reward is ready to redeem at the kiosk.';
-  const card = `
-    <div class="club-card" role="group" aria-label="Your Marinette Club card">
-      <div class="cc-top"><span class="club-mono" aria-hidden="true"></span><span class="cc-brand">Marinette<small>Club</small></span></div>
-      <div class="cc-balance"><span class="cc-label">Points balance</span><b id="club-balance">${balance}</b><span class="cc-unit">pts</span></div>
-      ${next ? `<div class="cc-progress" role="progressbar" aria-label="Progress to your next reward" aria-valuemin="0" aria-valuemax="${next.cost}" aria-valuenow="${Math.max(0, balance)}"><i style="width:${pct}%"></i></div>` : ''}
-      <p class="cc-next" id="club-next">${nextText}</p>
-      <div class="cc-foot"><span>${member ? 'Member · ' + esc(st.phone_hint || '') : 'Your card'}</span><span>French Bakery</span></div>
-    </div>`;
-  const notes = (member && st.pending > 0 ? `<p class="club-note" id="club-pending">+${st.pending} points on the way — added when you pay and collect your order.</p>` : '')
-    + (!member ? '<p class="club-note">Your points appear here after your first online order. They are added when you pay and collect it at the kiosk.</p>' : '');
-  const list = club.rewards.slice().sort((a, b) => a.slot - b.slot).map(r => {
-    const p = r.slug && products.find(x => x.id === r.slug);
-    const ready = member && balance >= r.cost;
-    return `<li class="cr${ready ? ' is-ready' : ''}" data-reward="${r.slot}">
-      <div class="cr-media">${p ? mediaHTML(p, null, 'thumb') : '<div class="ph" aria-hidden="true"><span class="ph-mark">M</span></div>'}</div>
-      <div class="cr-body"><b>${esc(clubRewardName(r))}</b><span class="cr-cost">${r.cost} pts</span>
-      <span class="cr-state">${ready ? 'Ready · redeem at the kiosk' : (r.cost - balance) + ' more points'}</span></div></li>`;
+  const target = st.target || club.target || 5;
+  const msg = club.msg ? '<p class="club-msg' + (club.msgOk ? ' ok' : '') + '" role="status">' + esc(club.msg) + '</p>' : '';
+  let main = '';
+  if (!member) {
+    main = '<div class="club-card" role="group" aria-label="Marinette Club">'
+      + '<div class="cc-top"><span class="club-mono" aria-hidden="true"></span><span class="cc-brand">Marinette<small>Club</small></span></div>'
+      + '<p class="cc-pitch">Every <b>' + target + ' visits</b> unlock a free gift of your choice. The more you spend in a cycle, the more gifts you can choose from.</p>'
+      + clubDots(0, target)
+      + '<div class="cc-foot"><span>Free · no SMS</span><span>French Bakery</span></div></div>'
+      + '<div class="club-actions">'
+      + '<button type="button" class="club-btn" id="club-join"' + (club.busy ? ' disabled' : '') + '>Join Marinette Club — free</button>'
+      + '<button type="button" class="club-link" id="club-recover-open">I already have a card (recovery code)</button>'
+      + '<p class="club-fine">Joining is optional — you can always order as a guest. This browser will remember your card; no phone number is needed.</p></div>'
+      + (club.mode === 'recover' ? '<form class="club-form" id="club-recover-form" autocomplete="off"><label for="club-code-input">Your private recovery code</label>'
+          + '<input id="club-code-input" name="code" inputmode="text" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" required>'
+          + '<button type="submit" class="club-btn"' + (club.busy ? ' disabled' : '') + '>Move my card to this browser</button>'
+          + '<p class="club-fine">After this, the card works here only, and you get a new recovery code.</p></form>' : '')
+      + msg;
+  } else {
+    const c = st.cycle || { visits: 0, spend: '0', number: 1 };
+    const u = st.unlocked;
+    const chosen = clubChosen();
+    main = '<div class="club-card" role="group" aria-label="Your Marinette Club card">'
+      + '<div class="cc-top"><span class="club-mono" aria-hidden="true"></span><span class="cc-brand">Marinette<small>Club</small></span></div>'
+      + '<div class="cc-balance"><span class="cc-label">Visits this cycle</span><b id="club-visits">' + c.visits + '</b><span class="cc-unit">of ' + target + ' visits</span></div>'
+      + clubDots(c.visits, target)
+      + '<p class="cc-spend" id="club-spend">Eligible spend this cycle: <b>' + clubEgp(c.spend) + '</b></p>'
+      + '<p class="cc-next">' + (u ? 'Gift unlocked — choose it below.' : (target - c.visits) + ' more ' + (target - c.visits === 1 ? 'visit' : 'visits') + ' to your gift.') + '</p>'
+      + '<div class="cc-foot"><span>Member · ' + esc(st.member_no || '') + '</span><span>French Bakery</span></div></div>' + msg;
+    if (st.reserved) {
+      main += '<p class="club-note" id="club-reserved">' + GIFT_SVG.replace('<svg', '<svg width="14" height="14"') + ' Your gift <b>' + esc(st.reserved.name) + '</b> is reserved on order <b>' + esc(st.reserved.pickup_label) + '</b>. Collect it with your order — it is free.</p>';
+    } else if (u) {
+      main += '<section class="club-unlock" id="club-unlock" aria-labelledby="club-unlock-title"><h3 id="club-unlock-title">Your gift is unlocked</h3>'
+        + '<p>You completed ' + target + ' visits with <b>' + clubEgp(u.spend) + '</b> eligible spend. Choose <b>one</b> gift — it is added free to your next online order.'
+        + (chosen ? ' Chosen: <b>' + esc(giftName(chosen)) + '</b>. Add something to your cart and send it.' : '') + '</p></section>';
+    }
+    if (st.pending_today && !st.visited_today) main += '<p class="club-note">Today\'s visit is on the way — it is added when you pay and collect your order.</p>';
+    main += club.code
+      ? '<div class="club-code" id="club-code"><p><b style="display:inline;font:inherit">Your private recovery code</b></p><b id="club-code-value">' + esc(club.code) + '</b>'
+        + '<button type="button" class="club-link" id="club-copy">Copy code</button>'
+        + '<p>Save it now (a screenshot or a note). It moves your card to a new phone or browser, once — then you get a new one. Anyone with this code can use your card, so keep it private.'
+        + (club.codeFresh ? ' It is shown only now.' : '') + '</p></div>'
+      : '<div class="club-actions"><button type="button" class="club-link" id="club-rotate">Moving to a new phone? Get a new recovery code</button></div>';
+  }
+  const gifts = (member && st.gifts ? st.gifts : club.gifts).slice().sort((a, b) => Number(a.min_spend) - Number(b.min_spend) || a.slot - b.slot);
+  const choices = clubChoices();
+  const u = member ? st.unlocked : null;
+  const list = gifts.map(g => {
+    const p = giftProduct(g);
+    const can = choices.some(x => x.slot === g.slot);
+    const isChosen = can && club.chosenGift === g.slot;
+    const state = !member ? ''
+      : can ? (isChosen ? 'Chosen for your next order' : 'Unlocked — tap to choose')
+      : u ? 'Needs ' + clubEgp(g.min_spend) + ' cycle spend'
+      : giftTier(g);
+    return '<li class="cr' + (can ? ' is-ready' : member && u ? ' is-locked' : '') + (isChosen ? ' is-chosen' : '') + '" data-gift="' + g.slot + '">'
+      + '<div class="cr-media">' + (p ? mediaHTML(p, null, 'thumb') : '<div class="ph" aria-hidden="true"><span class="ph-mark">M</span></div>') + '</div>'
+      + '<div class="cr-body"><b>' + esc(giftName(g)) + '</b><span class="cr-cost">' + esc(giftTier(g)) + '</span>' + (state ? '<span class="cr-state">' + esc(state) + '</span>' : '')
+      + (can ? '<button type="button" class="cr-pick" data-pick="' + g.slot + '" aria-pressed="' + isChosen + '">' + (isChosen ? 'Chosen ✓' : 'Choose this gift') + '</button>' : '')
+      + '</div></li>';
   }).join('');
-  const hist = member && st.history && st.history.length ? `<section class="club-section" aria-labelledby="club-hist"><h3 id="club-hist">Recent activity</h3>
-    <ul class="club-history">${st.history.map(h => `<li><span>${h.kind === 'earn' ? 'Order ' + esc(h.label || '') : h.kind === 'redeem' ? 'Reward · ' + esc(h.label || '') : 'Returned item'}</span>
-      <span class="${h.points > 0 ? 'pos' : 'neg'}">${h.points > 0 ? '+' : ''}${h.points} pts</span></li>`).join('')}</ul></section>` : '';
-  view.innerHTML = `<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>
-    ${card}${notes}
-    <section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Rewards</h3>
-      <p class="club-sub">${club.rewards.length} rewards · redeem at the kiosk with your mobile number</p>
-      <ul class="club-rewards">${list}</ul></section>
-    ${hist}
-    <section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works</h3>
-      <ol class="club-how"><li>Look for <b>★ pts</b> on eligible items — your cart shows the points you will earn.</li>
-      <li>Points are added once, when you pay and collect your order at the kiosk.</li>
-      <li>Give your mobile number at the kiosk to redeem a reward.</li></ol></section>`;
+  const hist = member && st.history && st.history.length
+    ? '<section class="club-section" aria-labelledby="club-hist"><h3 id="club-hist">Recent activity</h3><ul class="club-history">'
+      + st.history.map(h => h.kind === 'gift'
+          ? '<li><span>Gift · ' + esc(h.label || '') + '</span><span class="pos">' + (h.status === 'redeemed' ? 'Collected' : 'Reserved') + '</span></li>'
+          : '<li><span>' + (h.new_visit && !h.reversed ? 'Visit' : h.reversed ? 'Visit returned' : 'Same-day spend') + ' · order ' + esc(h.label || '') + (h.returned ? ' (part returned)' : '') + '</span>'
+            + '<span class="' + (h.reversed ? 'neg' : 'pos') + '">' + clubEgp(h.amount) + '</span></li>').join('')
+      + '</ul></section>' : '';
+  view.innerHTML = '<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>'
+    + main
+    + '<section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Gifts</h3>'
+    + '<p class="club-sub">' + gifts.length + ' gifts · after ' + target + ' visits, choose one — higher cycle spend unlocks more</p>'
+    + '<ul class="club-rewards">' + list + '</ul></section>'
+    + hist
+    + '<section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works</h3><ol class="club-how">'
+    + '<li>Join for free — this browser remembers your card. No SMS and no phone number needed.</li>'
+    + '<li>Each paid and collected online order with an eligible item is one visit (one per day). A second order the same day adds to your eligible spend.</li>'
+    + '<li>Water and soft drinks don\'t count; Red Bull does. Only what you pay for eligible items counts as spend.</li>'
+    + '<li>After ' + target + ' visits, choose one gift for your next order — the cashier hands it over free at pickup.</li>'
+    + '<li>New phone? Use your private recovery code to move your card.</li></ol></section>';
 }
+/* The cart: will this order earn a visit, add spend only, or hold only excluded items? */
+function renderCartClub() {
+  const box = document.getElementById('cart-club');
+  if (!box) return;
+  const items = WEB_ORDERS ? products.filter(p => cart[p.id] && canOrder(p)) : [];
+  if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const st = club.status || {};
+  const member = st.member === true;
+  const target = st.target || club.target || 5;
+  const elig = items.filter(p => p.webClub).reduce((s, p) => s + p.price * cart[p.id], 0);
+  let kind, html;
+  if (!member) {
+    kind = 'guest';
+    html = STAR_SVG + '<b>Marinette Club:</b> ' + (elig > 0 ? 'this order could count as a visit.' : 'drinks like water and soft drinks don\'t count as a visit.')
+      + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.';
+  } else {
+    const u = st.unlocked;
+    if (elig <= 0) { kind = 'excluded'; html = STAR_SVG + 'Only excluded items (like water and soft drinks): this order earns <b>no visit</b> and no eligible spend.'; }
+    else if (st.visited_today || st.pending_today) { kind = 'spend'; html = STAR_SVG + 'Adds <b>' + clubEgp(elig) + '</b> eligible spend. Today\'s visit is already counted (one visit per day).'; }
+    else { kind = 'visit'; const n = u ? 1 : Math.min((st.cycle ? st.cycle.visits : 0) + 1, target);
+      html = STAR_SVG + 'Earns a visit — <b>' + n + ' of ' + target + '</b>' + (u ? ' in your next cycle' : '') + ' — and <b>' + clubEgp(elig) + '</b> eligible spend.'; }
+    if (kind !== 'excluded') html += ' Counted when you pay and collect it.';
+    if (st.reserved) html += '<p style="margin-top:6px">' + GIFT_SVG + 'Your gift is reserved on order <b>' + esc(st.reserved.pickup_label) + '</b>.</p>';
+    const choices = clubChoices();
+    if (choices.length) {
+      const chosen = clubChosen();
+      html += '<fieldset class="cart-gift" id="cart-gift"><legend>' + GIFT_SVG + 'Your Marinette Club gift — choose one</legend>'
+        + choices.map(g => '<label><input type="radio" name="club-gift" value="' + g.slot + '"' + (chosen && chosen.slot === g.slot ? ' checked' : '') + '><span>' + esc(giftName(g)) + '</span><span class="free">Free</span></label>').join('')
+        + '<label><input type="radio" name="club-gift" value=""' + (!chosen ? ' checked' : '') + '><span>Not this time (keep it for later)</span></label></fieldset>';
+    }
+  }
+  box.dataset.kind = kind;
+  box.innerHTML = html;
+  box.hidden = false;
+}
+document.addEventListener('change', e => {
+  if (e.target && e.target.name === 'club-gift') { club.chosenGift = e.target.value ? Number(e.target.value) : null; if (clubIsOpen()) renderClub(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#club-join, #club-recover-open, #club-rotate, #club-copy, [data-pick]');
+  if (!t || !window.webClub) return;
+  if (t.id === 'club-join') window.webClub.join();
+  else if (t.id === 'club-recover-open') { club.mode = club.mode === 'recover' ? '' : 'recover'; club.msg = ''; renderClub(); const i = document.getElementById('club-code-input'); if (i) i.focus(); }
+  else if (t.id === 'club-rotate') window.webClub.rotate();
+  else if (t.id === 'club-copy') { try { navigator.clipboard.writeText(club.code); club.msg = 'Code copied.'; club.msgOk = true; } catch (err) { club.msg = 'Select the code and copy it.'; club.msgOk = false; } renderClub(); }
+  else if (t.dataset.pick) clubChoose(Number(t.dataset.pick));
+});
+document.addEventListener('submit', e => {
+  if (e.target && e.target.id === 'club-recover-form') { e.preventDefault(); if (window.webClub) window.webClub.recover(document.getElementById('club-code-input').value); }
+});
 function clubIsOpen() { return document.documentElement.classList.contains('club-open'); }
 function openClub() {
   document.documentElement.classList.add('club-open');
@@ -2768,14 +2969,16 @@ syncCartUI();
         p.webOrderable = !!(i && i.orderable);
         p.webHidden = !!(i && i.visible === false);
         p.webState = i ? i.state || (i.orderable ? 'orderable' : 'kiosk_only') : 'kiosk_only';
-        p.webPoints = i ? Number(i.points) || 0 : 0;   // Marinette Club points per unit
+        p.webClub = !!(i && i.club_eligible);   // P41e: counts toward a Marinette Club visit
         // The POS price whenever the POS knows the item (also while it is sold out).
         if (i && i.price !== null && i.price !== undefined) p.price = Number(i.price);
       });
       menuLoaded = true;
       webMenuReady = true;
-      club.rewards = (m.club && m.club.rewards) || [];
+      club.gifts = (m.club && m.club.gifts) || [];
+      if (m.club && m.club.target) club.target = m.club.target;
       if (clubIsOpen()) renderClub();
+      renderCartClub();
       // Re-draw only when something changed (keeps the customer's place in the menu).
       if (sig !== menuSig) {
         menuSig = sig;
@@ -2839,7 +3042,7 @@ syncCartUI();
     if (trig) trig.focus && document.activeElement === trig && trig.blur();
   }
 
-  function cartSig(items, name, phone, note) { return JSON.stringify([items, name, phone, note]); }
+  function cartSig(items, name, phone, note) { return JSON.stringify([items, name, phone, note, clubToken(), clubChosen() ? club.chosenGift : null]); }
 
   async function webSubmit() {
     if (sending) return;
@@ -2860,8 +3063,14 @@ syncCartUI();
     sending = true; syncSend();
     document.getElementById('web-review').hidden = true;
     try {
-      const r = await rpc('web_order_submit', { p_order_id: pend.id, p_order: { name, phone, note, items, expected_total: expected.toFixed(2) } });
+      const order = { name, phone, note, items, expected_total: expected.toFixed(2) };
+      // P41e: the Club card is this browser's member token (never the phone); the gift, if chosen.
+      if (clubToken()) order.member_token = clubToken();
+      if (clubChosen()) order.club_gift = { slot: club.chosenGift };
+      const r = await rpc('web_order_submit', { p_order_id: pend.id, p_order: order });
       if (r.ok && r.order_number) {
+        club.chosenGift = null;
+        refreshClub();
         setActive({ id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
         writeJson(PENDING_KEY, null);
         Object.keys(cart).forEach(k => delete cart[k]);
@@ -2915,6 +3124,9 @@ syncCartUI();
         loadMenu();
         return;
       }
+      case 'club_unknown_member': clubForget(); club.status = { member: false }; writeJson(PENDING_KEY, null); renderCartClub(); rv.textContent = 'Your Marinette Club card is no longer on this browser (it was moved to another device). Tap Send to order as a guest, or open Club to recover it.'; return;
+      case 'gift_unavailable': club.chosenGift = null; writeJson(PENDING_KEY, null); if (r.card) club.status = r.card; renderCartClub(); refreshClub();
+        rv.textContent = r.reason === 'min_spend' ? 'That gift needs more eligible spend in your cycle. Please choose another gift.' : r.reason === 'no_unlocked_cycle' ? 'Your gift was already used on another order. Tap Send to order without it.' : 'That gift is not available right now. Please choose another gift.'; return;
       case 'too_many_open_orders': rv.textContent = 'You already have two open orders. Please collect them first or ask at the kiosk.'; return;
       case 'rate_limited': rv.textContent = 'Too many attempts. Please wait a little or order at the kiosk.'; return;
       case 'conflict': writeJson(PENDING_KEY, null); rv.textContent = 'Your order changed while it was being sent. Please tap Send again.'; return;
@@ -2967,7 +3179,10 @@ syncCartUI();
     const copy = o.status === 'ready' ? readyCopy(label) : (STATUS_COPY[o.status] || STATUS_COPY.received);
     document.getElementById('ws-text').textContent = copy[0];
     document.getElementById('ws-ar').textContent = copy[1];
-    document.getElementById('ws-lines').innerHTML = (o.lines || []).map(l => `<li><span>${esc(l.quantity)} × ${esc(l.name)}</span><span>${esc(l.line_total)} EGP</span></li>`).join('');
+    document.getElementById('ws-lines').innerHTML = (o.lines || []).map(l => l.club_gift
+      ? `<li><span class="ws-gift">${esc(l.quantity)} × ${esc(l.name)} · Marinette Club gift</span><span class="ws-gift">Free</span></li>`
+      : `<li><span>${esc(l.quantity)} × ${esc(l.name)}</span><span>${esc(l.line_total)} EGP</span></li>`).join('');
+    if (o.status === 'collected' && o.club_member) refreshClub();
     document.getElementById('ws-total').textContent = o.total + ' EGP';
     // After 10 minutes without confirmation (or if the kiosk could not accept it): a status enquiry, same number.
     const ask = (o.status === 'received' && o.waited_seconds >= 600) || o.status === 'rejected' || o.status === 'expired';
@@ -3075,16 +3290,62 @@ syncCartUI();
   window.webStatusClose = () => { writeJson(ACTIVE_KEY, null); clearTimeout(statusTimer); document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = true; };
   window.webSubmit = webSubmit;
 
-  /* ---- Marinette Club card: the device proves who it is with its own order tokens ---- */
+  /* ---- Marinette Club (P41e): this browser's member token; join, recovery, a new code ---- */
+  const CLUB_JOIN_KEY = 'marinette.club.join.v1';   // { id, at }: a join being sent (a retry reuses the id)
+  let recoverReq = null;                             // { id, code, at }: the same for a recovery
   async function refreshClub() {
-    const mine = (readJson(MINE_KEY) || []).filter(m => m && m.id && m.token).slice(-10);
-    if (!mine.length) { club.status = { member: false }; if (clubIsOpen()) renderClub(); return; }
+    const token = clubToken();
     try {
-      const r = await rpc('club_status', { p_orders: mine.map(m => ({ id: m.id, token: m.token })) });
-      if (r && r.ok) { club.status = r; if (r.rewards) club.rewards = r.rewards; }
+      const r = await rpc('club_status', { p_token: token });
+      if (r && r.ok) {
+        if (token && r.unknown_token) { clubForget(); club.msg = 'This card was moved to another browser. Use your recovery code to bring it back.'; club.msgOk = false; }
+        club.status = r;
+        if (r.gifts) club.gifts = r.gifts;
+        if (!clubChosen()) club.chosenGift = null;
+      }
     } catch (e) { /* offline: keep the last card */ }
     if (clubIsOpen()) renderClub();
+    renderCartClub();
   }
+  async function clubJoin() {
+    if (club.busy) return;
+    club.busy = true; club.msg = ''; renderClub();
+    let req = readJson(CLUB_JOIN_KEY);
+    if (!req || Date.now() - req.at > 9 * 60e3) { req = { id: uuid(), at: Date.now() }; writeJson(CLUB_JOIN_KEY, req); }
+    try {
+      const r = await rpc('club_join', { p_request_id: req.id });
+      if (r.ok) { clubSave(r); writeJson(CLUB_JOIN_KEY, null); club.status = r; club.code = r.recovery_code; club.codeFresh = true; club.msg = 'Welcome to Marinette Club!'; club.msgOk = true; }
+      else { club.msg = r.error === 'rate_limited' ? 'Too many sign-ups from this connection. Please try again later.' : 'Could not join right now. Please try again.'; club.msgOk = false; }
+    } catch (e) { club.msg = 'Connection problem. Tap Join again — you will not get two cards.'; club.msgOk = false; }
+    club.busy = false; renderClub(); renderCartClub();
+  }
+  async function clubRecover(raw) {
+    if (club.busy) return;
+    const code = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (code.length !== 16) { club.msg = 'The code has 16 letters and numbers (XXXX-XXXX-XXXX-XXXX).'; club.msgOk = false; renderClub(); return; }
+    if (!recoverReq || recoverReq.code !== code || Date.now() - recoverReq.at > 9 * 60e3) recoverReq = { id: uuid(), code, at: Date.now() };
+    club.busy = true; renderClub();
+    try {
+      const r = await rpc('club_recover', { p_code: code, p_request_id: recoverReq.id });
+      if (r.ok) { clubSave(r); recoverReq = null; club.status = r; club.mode = ''; club.code = r.recovery_code; club.codeFresh = true; club.msg = 'Your card is on this browser now. Your old code no longer works — here is your new one.'; club.msgOk = true; }
+      else if (r.error === 'rate_limited') { club.msg = 'Too many wrong codes. Please wait 15 minutes and try again.'; club.msgOk = false; }
+      else { club.msg = 'That code is not right.' + (r.attempts_left !== undefined ? ' ' + r.attempts_left + ' attempts left.' : ''); club.msgOk = false; }
+    } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
+    club.busy = false; renderClub(); renderCartClub();
+  }
+  async function clubRotate() {
+    const token = clubToken(); if (!token || club.busy) return;
+    club.busy = true;
+    try {
+      const r = await rpc('club_rotate_code', { p_token: token });
+      if (r.ok) { club.code = r.recovery_code; club.codeFresh = true; club.msg = 'New recovery code — the old one no longer works.'; club.msgOk = true; }
+      else if (r.error === 'unknown_member') { await refreshClub(); }
+    } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
+    club.busy = false; renderClub();
+  }
+  window.webClub = { join: clubJoin, recover: clubRecover, rotate: clubRotate, refresh: refreshClub };
+  // Another tab of this browser joined, recovered or was signed out.
+  window.addEventListener('storage', e => { if (e.key === CLUB_KEY) refreshClub(); });
   window.webClubRefresh = refreshClub;
   // While the Club tab is open, the card follows collections and returns.
   setInterval(() => { if (clubIsOpen() && document.visibilityState === 'visible') refreshClub(); }, 10000);
@@ -3105,8 +3366,9 @@ syncCartUI();
     if (isOpen === drawerWasOpen) return;
     drawerWasOpen = isOpen;
     clearInterval(pauseTimer);
-    if (isOpen) { loadMenu(); pauseTimer = setInterval(checkOrdering, 30000); }
+    if (isOpen) { loadMenu(); refreshClub(); pauseTimer = setInterval(checkOrdering, 30000); }
   }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+  refreshClub();
   if (location.hash === '#club') openClub();
   // A submitted order keeps its number across reloads.
   const a = readJson(ACTIVE_KEY);
