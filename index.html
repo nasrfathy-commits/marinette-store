@@ -914,7 +914,7 @@ html:not(.club-open) .club-view{display:none}
 .club-form input{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);font:600 1.05rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
 .club-msg{max-width:440px;margin:10px auto 0;font-size:.86rem;font-weight:600;text-align:center;color:var(--accent-ink)}
 .club-msg.ok{color:var(--brand-green)}
-.club-unlock{max-width:640px;margin:16px auto 0;padding:14px 16px;border:1px solid var(--border-gold);border-radius:var(--r-lg);background:rgba(201,166,106,.14);text-align:center}
+.club-unlock{scroll-margin-top:calc(var(--header-h) + 12px);max-width:640px;margin:0 auto 16px;padding:14px 16px;border:1px solid var(--border-gold);border-radius:var(--r-lg);background:rgba(201,166,106,.14);text-align:center}
 .club-unlock h3{font-family:var(--serif);font-size:1.3rem;color:var(--display)}
 .club-unlock p{margin-top:4px;font-size:.88rem;line-height:1.5;color:var(--text-secondary)}
 .club-code{max-width:440px;margin:16px auto 0;padding:14px 16px;border:1px dashed var(--brand-green);border-radius:var(--r-md);background:var(--surface);text-align:center}
@@ -934,6 +934,74 @@ html:not(.club-open) .club-view{display:none}
 .cart-gift label span{flex:1}
 .cart-gift .free{font-weight:800;color:var(--brand-green)}
 .ws-gift{color:var(--brand-green);font-weight:700}
+/* P41f · points and the gift choice (bilingual: English, Arabic under it; one line in buttons) */
+.bi{display:inline}
+.bi-ar{display:block;margin-top:2px;font-size:.92em;line-height:1.5;letter-spacing:0;opacity:.9}
+.cc-stats{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc-stat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid rgba(220,192,138,.3);border-radius:14px;background:rgba(241,231,213,.06)}
+.cc-stat .cc-label{flex-basis:auto}
+.cc-stat b{font-family:var(--serif);font-weight:600;font-size:2.6rem;line-height:1;color:#FBF4E6;font-variant-numeric:tabular-nums}
+.cc-stat .cc-unit{font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--brand-cream);opacity:.85}
+.cc-pending{margin-top:6px;font-size:.82rem;font-weight:600;line-height:1.4;color:var(--accent-on-dark)}
+.cc-when{display:block;margin-top:4px;font-size:.8rem;color:var(--text-secondary)}
+.club-btn--gift{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:1.05rem;background:linear-gradient(180deg,#5E7155,#46573F);box-shadow:0 10px 24px rgba(42,51,38,.28),inset 0 0 0 1px rgba(233,211,162,.45)}
+.club-btn--gift svg{width:20px;height:20px;fill:#E9D3A2;flex:0 0 auto}
+.club-unlock{text-align:start}
+.club-unlock h3{text-align:center}
+.club-unlock>p{text-align:center}
+.unlock-actions{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.unlock-chosen{margin-top:12px;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:10px;border:2px solid var(--brand-green);border-radius:var(--r-md);background:var(--surface);text-align:start}
+.uc-media{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--bg-secondary)}
+.uc-media .pimg{width:100%;height:100%;object-fit:cover}
+.uc-text{display:flex;flex-direction:column;min-width:0}
+.uc-k{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.uc-text b{font-size:1rem;line-height:1.3;color:var(--text-primary)}
+.uc-free{font-weight:800;color:var(--brand-green);white-space:nowrap}
+.cr-ar{font-size:.78rem;line-height:1.4;color:var(--ink-2)}
+.club-unlock .club-fine{margin-top:8px;text-align:center}
+/* The gift picker (bottom sheet) */
+html.gift-sheet-open{overflow:hidden}
+.gift-sheet{position:fixed;inset:0;z-index:92;display:flex;align-items:flex-end;justify-content:center;background:rgba(42,51,38,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s var(--ease)}
+.gift-sheet.show{opacity:1}
+.gs-panel{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(16px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--surface);box-shadow:0 -20px 50px rgba(26,33,23,.2);transform:translateY(24px);transition:transform .3s var(--ease)}
+.gift-sheet.show .gs-panel{transform:none}
+.gs-grip{width:44px;height:5px;margin:0 auto 10px;border-radius:999px;background:var(--line)}
+.gs-panel h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;line-height:1.2;color:var(--display);text-align:center}
+.gs-sub{margin-top:6px;font-size:.86rem;line-height:1.5;color:var(--text-secondary);text-align:center}
+.gs-list{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.gs-row{width:100%;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;min-height:76px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);font:inherit;text-align:start;color:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.gs-row:hover,.gs-row:focus-visible{border-color:var(--brand-green);outline:none;box-shadow:0 0 0 3px rgba(82,99,74,.18)}
+.gs-row.is-on{border:2px solid var(--brand-green);box-shadow:inset 0 0 0 1px var(--brand-green)}
+.gs-media{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--bg-secondary)}
+.gs-media .pimg{width:100%;height:100%;object-fit:cover}
+.gs-media .ph{display:grid;place-items:center;height:100%}
+.gs-text{display:flex;flex-direction:column;min-width:0}
+.gs-text b{font-size:.98rem;line-height:1.3;color:var(--text-primary)}
+.gs-text .bi-ar{font-size:.84rem;color:var(--ink-2)}
+.gs-tier{margin-top:3px;font-size:.74rem;font-weight:800;color:var(--accent-ink)}
+.gs-free{padding:6px 10px;border-radius:999px;background:rgba(82,99,74,.1);font-size:.8rem;font-weight:800;color:var(--brand-green);white-space:nowrap}
+.gs-row.is-on .gs-free{background:var(--brand-green);color:#fff}
+.gs-more{margin-top:12px;font-size:.8rem;color:var(--muted);text-align:center}
+.gs-panel #gs-close{margin-top:14px}
+/* The gift in the cart: a free line */
+.cart-gift-row{display:grid;grid-template-columns:64px 1fr auto;align-items:start;gap:12px;margin:8px 0;padding:10px;border:1px dashed var(--brand-green);border-radius:var(--r-md);background:rgba(82,99,74,.06);direction:ltr;text-align:left}
+.cgr-media{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--bg-secondary)}
+.cgr-media .pimg{width:100%;height:100%;object-fit:cover}
+.cgr-text{display:flex;flex-direction:column;min-width:0;gap:1px}
+.cgr-k{font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
+.cgr-k svg{display:inline-block;width:13px;height:13px;margin-inline-end:4px;vertical-align:-2px;fill:currentColor}
+.cgr-text strong{font-size:.95rem;line-height:1.35}
+.cgr-text .bi-ar{font-size:.82rem;color:var(--ink-2)}
+.cgr-text small{margin-top:3px;font-size:.78rem;line-height:1.45;color:var(--text-secondary)}
+.cgr-actions{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px}
+.cgr-actions .club-link{padding:6px 0;min-height:36px;font-size:.82rem}
+.cgr-price{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;color:var(--brand-green);white-space:nowrap;text-align:right}
+.cgr-price s{margin-top:2px;font-size:.76rem;font-weight:600;color:var(--muted)}
+.cart-gift-cta{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft)}
+.cart-gift-cta>span{font-weight:700}
+.empty-msg--gift{padding:var(--s4) 0}
+.ws-club{margin:-6px 0 14px;font-size:.84rem;line-height:1.5;color:var(--accent-ink)}
+.ws-club .bi + .bi{display:block;margin-top:6px;color:var(--brand-green);font-weight:700}
 
 
 /* ===== P41 website orders ===== */
@@ -1337,6 +1405,7 @@ html:not(.club-open) .club-view{display:none}
     <p class="ws-ar" id="ws-ar" lang="ar" dir="rtl"></p>
     <ul class="ws-lines" id="ws-lines"></ul>
     <p class="ws-total"><span>Total · cash on pickup</span><b id="ws-total"></b></p>
+    <p class="ws-club" id="ws-club" hidden></p>
     <button class="send-btn ws-notify" id="ws-notify" type="button" hidden>Notify me when ready</button>
     <p class="ws-note" id="ws-note" role="status" hidden></p>
     <p class="ws-offline" id="ws-offline" role="status" hidden>Connection lost. Your order was received; this page updates when you are back online.</p>
@@ -1942,11 +2011,17 @@ function renderCart() {
     }
   });
 
+  // P41f: the chosen Marinette Club gift, free, with the next paid order.
+  const giftRow = typeof cartGiftRowHTML === 'function' ? cartGiftRowHTML() : '';
   if (count === 0) {
-    container.innerHTML = '<div class="empty-msg">Your cart is empty.</div>';
+    container.innerHTML = giftRow
+      ? giftRow + '<div class="empty-msg empty-msg--gift">' + bi('Add at least one item — your gift comes free with your next paid order.', 'ضيف صنف واحد على الأقل — هديتك بتيجي مجاناً مع طلبك المدفوع الجاي.') + '</div>'
+      : '<div class="empty-msg">Your cart is empty.</div>';
+  } else if (giftRow) {
+    container.insertAdjacentHTML('beforeend', giftRow);
   }
 
-  // Marinette Club: does this cart earn a visit, add spend only, or hold only excluded items?
+  // Marinette Club: the visit and points this cart earns (or only excluded items).
   renderCartClub();
   document.getElementById('cart-count').textContent = count;
   document.getElementById('cart-total').textContent = total + ' EGP';
@@ -2297,37 +2372,121 @@ function sendOrder() {
 
 
 
-/* ============ Marinette Club · digital visits (P41e) ============
+/* ============ Marinette Club · visits and product points (P41e + P41f) ============
    Its own tab (header link and bottom-nav "Club"). Free membership, no SMS: this browser keeps
    a random member token (CLUB_KEY); a private recovery code moves the card to another device.
-   Every paid and collected online order with an eligible item is one visit (at most one a day);
-   five visits unlock one gift for the next order, chosen from the gifts the cycle's eligible
-   spend reaches. The server counts everything (web_menu: eligible items and the gifts;
-   club_status: this browser's card). The order's phone number is never the membership. */
+   Every paid and collected online order with an eligible item is one visit (at most one a day).
+   Each item earns the points the manager set for it (shown in the cart). Five visits complete
+   a cycle and unlock one gift for the next paid order, chosen from the gifts the cycle's points
+   reach; the completed cycle keeps its points and gifts while the next one starts. The server
+   counts everything (web_menu: eligible items, points and the gifts; club_status: this
+   browser's card). The order's phone number is never the membership.
+   The chosen gift is kept on this browser (CLUB_GIFT_KEY) until the order is sent. */
 const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 const GIFT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v3H4zM5 13h14v8H5zM11 10h2v11h-2zM12 10c-2-4-6-5-6-2 0 1.5 2 2 6 2zm0 0c2-4 6-5 6-2 0 1.5-2 2-6 2z"/></svg>';
-const CLUB_KEY = 'marinette.club.member.v1';   // { token, member_no }: this browser's card only
-const club = { gifts: [], target: 5, status: null, chosenGift: null, code: null, codeFresh: false, mode: '', msg: '', msgOk: false, busy: false };
+const CLUB_KEY = 'marinette.club.member.v1';     // { token, member_no }: this browser's card only
+const CLUB_GIFT_KEY = 'marinette.club.gift.v1';  // { member_no, cycle, slot }: the gift chosen, not sent yet
+const club = { gifts: [], target: 5, status: null, chosenGift: null, code: null, codeFresh: false, mode: '', msg: '', msgOk: false, busy: false, sheet: false };
 function clubMember() { try { const v = JSON.parse(localStorage.getItem(CLUB_KEY) || 'null'); return v && /^[0-9a-f]{64}$/.test(v.token || '') ? v : null; } catch (e) { return null; } }
 function clubToken() { const m = clubMember(); return m ? m.token : null; }
 function clubSave(r) { try { localStorage.setItem(CLUB_KEY, JSON.stringify({ token: r.token, member_no: r.member_no })); } catch (e) {} }
-function clubForget() { try { localStorage.removeItem(CLUB_KEY); } catch (e) {} }
-const clubEgp = v => 'EGP ' + Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function clubForget() { try { localStorage.removeItem(CLUB_KEY); localStorage.removeItem(CLUB_GIFT_KEY); } catch (e) {} }
+/* English first, Arabic under it (the site's bilingual pattern). */
+const bi = (en, ar) => '<span class="bi"><span class="bi-en">' + en + '</span><span class="bi-ar" lang="ar" dir="rtl">' + ar + '</span></span>';
+/* One line: "English / عربي" (buttons, labels). */
+const bi1 = (en, ar) => '<span class="bi1">' + en + ' / <span lang="ar" dir="rtl">' + ar + '</span></span>';
+const arNum = n => Number(n || 0).toLocaleString('ar-EG');
+const pts = n => Number(n || 0) + ' ' + (Number(n) === 1 ? 'pt' : 'pts');
+const ptsAr = n => arNum(n) + ' ' + (Number(n) === 1 ? 'نقطة' : 'نقاط');
 function giftProduct(g) { return g && g.slug ? products.find(x => x.id === g.slug) : null; }
 function giftName(g) { const p = giftProduct(g); return p ? p.name : (g && g.name) || ''; }
-function giftTier(g) { return Number(g.min_spend) > 0 ? 'Cycle spend ' + clubEgp(g.min_spend) + '+' : 'Base gift'; }
+function giftNameAr(g) { const p = giftProduct(g); return (p && p.nameAr) || ''; }
+function giftTier(g) { return Number(g.min_points) > 0 ? bi1('From ' + pts(g.min_points), 'من ' + ptsAr(g.min_points)) : bi1('Base gift', 'هدية أساسية'); }
 function clubDots(n, target) { let h = ''; for (let i = 0; i < target; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>'; return '<div class="cc-dots" aria-hidden="true">' + h + '</div>'; }
 /* The gifts this member can choose now (a completed cycle), and the chosen one if still valid. */
 function clubChoices() { const st = club.status; return st && st.member && st.unlocked && !st.reserved ? (st.unlocked.gifts || []) : []; }
 function clubChosen() { return clubChoices().find(g => g.slot === club.chosenGift) || null; }
-function clubChoose(slot) { club.chosenGift = club.chosenGift === slot ? null : slot; renderCartClub(); if (clubIsOpen()) renderClub(); }
+function clubStoreGift() {
+  const st = club.status || {};
+  try {
+    if (club.chosenGift && st.unlocked) localStorage.setItem(CLUB_GIFT_KEY, JSON.stringify({ member_no: st.member_no, cycle: st.unlocked.cycle, slot: club.chosenGift }));
+    else localStorage.removeItem(CLUB_GIFT_KEY);
+  } catch (e) {}
+}
+/* After a reload: the stored choice comes back while it is still one of this cycle's choices. */
+function clubRestoreGift() {
+  const st = club.status || {};
+  if (!st.member || !st.unlocked || st.reserved) { club.chosenGift = null; return; }
+  if (club.chosenGift && clubChosen()) return;
+  try {
+    const v = JSON.parse(localStorage.getItem(CLUB_GIFT_KEY) || 'null');
+    club.chosenGift = v && v.member_no === st.member_no && v.cycle === st.unlocked.cycle ? v.slot : null;
+  } catch (e) { club.chosenGift = null; }
+  if (!clubChosen()) club.chosenGift = null;
+}
+function clubChoose(slot) {
+  club.chosenGift = slot;
+  clubStoreGift();
+  closeGiftSheet();
+  renderCart();
+  if (clubIsOpen()) renderClub();
+  const g = clubChosen();
+  if (g) showToast('Gift chosen: ' + giftName(g));
+  const box = clubIsOpen() && document.getElementById('club-unlock');
+  if (box) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function clubClearGift() { club.chosenGift = null; clubStoreGift(); renderCart(); if (clubIsOpen()) renderClub(); }
+function paidCartCount() { return WEB_ORDERS ? products.filter(p => cart[p.id] && canOrder(p)).reduce((s, p) => s + cart[p.id], 0) : 0; }
 
+/* ---- The gift picker: a bottom sheet, one big row per unlocked gift (mobile first) ---- */
+function giftSheetHTML() {
+  const st = club.status || {};
+  const u = st.unlocked;
+  const choices = clubChoices();
+  const rows = choices.map(g => {
+    const p = giftProduct(g);
+    const on = club.chosenGift === g.slot;
+    return '<li><button type="button" class="gs-row' + (on ? ' is-on' : '') + '" data-pick="' + g.slot + '" aria-pressed="' + on + '">'
+      + '<span class="gs-media">' + (p ? mediaHTML(p, null, 'thumb') : '<span class="ph"><span class="ph-mark">M</span></span>') + '</span>'
+      + '<span class="gs-text"><b>' + esc(giftName(g)) + '</b>' + (giftNameAr(g) ? '<span class="bi-ar" lang="ar" dir="rtl">' + esc(giftNameAr(g)) + '</span>' : '')
+      + '<span class="gs-tier">' + giftTier(g) + '</span></span>'
+      + '<span class="gs-free">' + (on ? bi1('Chosen ✓', 'اخترتها ✓') : bi1('Free', 'مجاناً')) + '</span></button></li>';
+  }).join('');
+  const locked = (st.gifts || []).filter(g => !choices.some(c => c.slot === g.slot));
+  return '<div class="gs-panel" role="dialog" aria-modal="true" aria-labelledby="gs-title">'
+    + '<div class="gs-grip" aria-hidden="true"></div>'
+    + '<h2 id="gs-title">' + bi('Choose your gift', 'اختار هديتك') + '</h2>'
+    + '<p class="gs-sub">' + bi('Cycle ' + (u ? u.cycle : '') + ': ' + (u ? u.visits : 5) + ' of ' + (st.target || 5) + ' visits · ' + pts(u ? u.points : 0) + '. Tap one gift — it comes free with your next paid order. You can change it until you send the order.',
+        'الدورة ' + arNum(u ? u.cycle : '') + ': ' + arNum(u ? u.visits : 5) + ' من ' + arNum(st.target || 5) + ' زيارات · ' + ptsAr(u ? u.points : 0) + '. اختار هدية واحدة — بتيجي مجاناً مع طلبك المدفوع الجاي، وتقدر تغيّرها لحد ما تبعت الطلب.') + '</p>'
+    + '<ul class="gs-list">' + rows + '</ul>'
+    + (locked.length ? '<p class="gs-more">' + bi(locked.length + ' more ' + (locked.length === 1 ? 'gift needs' : 'gifts need') + ' more points in a cycle.', 'فيه ' + arNum(locked.length) + ' هدايا تانية محتاجة نقاط أكتر في الدورة.') + '</p>' : '')
+    + '<button type="button" class="club-btn club-btn--quiet" id="gs-close">' + bi1('Not now', 'مش دلوقتي') + '</button></div>';
+}
+function openGiftSheet() {
+  if (!clubChoices().length) return;
+  let s = document.getElementById('gift-sheet');
+  if (!s) { s = document.createElement('div'); s.id = 'gift-sheet'; s.className = 'gift-sheet'; document.body.appendChild(s); }
+  s.innerHTML = giftSheetHTML();
+  s.hidden = false;
+  club.sheet = true;
+  document.documentElement.classList.add('gift-sheet-open');
+  requestAnimationFrame(() => { s.classList.add('show'); const first = s.querySelector('.gs-row.is-on') || s.querySelector('.gs-row'); if (first) first.focus(); });
+}
+function closeGiftSheet() {
+  const s = document.getElementById('gift-sheet');
+  club.sheet = false;
+  document.documentElement.classList.remove('gift-sheet-open');
+  if (s) { s.classList.remove('show'); s.hidden = true; s.innerHTML = ''; }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && club.sheet) closeGiftSheet(); });
+
+/* ---- The Club tab ---- */
 function renderClub() {
   const view = document.getElementById('club');
   if (!WEB_ORDERS) {
     view.innerHTML = '<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>'
       + '<div class="club-soon"><span class="club-mono" style="margin:0 auto" aria-hidden="true"></span>'
-      + '<p>Collect visits with your purchases and choose a free gift.</p><span class="soon-badge">Coming soon</span></div>';
+      + '<p>' + bi('Collect visits and points with your purchases and choose a free gift.', 'اجمع زيارات ونقاط مع مشترياتك واختار هدية مجانية.') + '</p><span class="soon-badge">Coming soon</span></div>';
     return;
   }
   const st = club.status || {};
@@ -2338,7 +2497,8 @@ function renderClub() {
   if (!member) {
     main = '<div class="club-card" role="group" aria-label="Marinette Club">'
       + '<div class="cc-top"><span class="club-mono" aria-hidden="true"></span><span class="cc-brand">Marinette<small>Club</small></span></div>'
-      + '<p class="cc-pitch">Every <b>' + target + ' visits</b> unlock a free gift of your choice. The more you spend in a cycle, the more gifts you can choose from.</p>'
+      + '<p class="cc-pitch">' + bi('Every <b>' + target + ' visits</b> unlock a free gift of your choice. Each item earns points — more points in a cycle, more gifts to choose from.',
+          'كل <b>' + arNum(target) + ' زيارات</b> بتفتحلك هدية مجانية تختارها. كل صنف بيكسبك نقاط — كل ما نقاطك في الدورة تزيد، اختياراتك تزيد.') + '</p>'
       + clubDots(0, target)
       + '<div class="cc-foot"><span>Free · no SMS</span><span>French Bakery</span></div></div>'
       + '<div class="club-actions">'
@@ -2351,24 +2511,45 @@ function renderClub() {
           + '<p class="club-fine">After this, the card works here only, and you get a new recovery code.</p></form>' : '')
       + msg;
   } else {
-    const c = st.cycle || { visits: 0, spend: '0', number: 1 };
+    const c = st.cycle || { visits: 0, points: 0, number: 1 };
     const u = st.unlocked;
     const chosen = clubChosen();
+    const left = target - c.visits;
     main = '<div class="club-card" role="group" aria-label="Your Marinette Club card">'
       + '<div class="cc-top"><span class="club-mono" aria-hidden="true"></span><span class="cc-brand">Marinette<small>Club</small></span></div>'
-      + '<div class="cc-balance"><span class="cc-label">Visits this cycle</span><b id="club-visits">' + c.visits + '</b><span class="cc-unit">of ' + target + ' visits</span></div>'
+      + '<div class="cc-stats">'
+      + '<div class="cc-stat"><span class="cc-label">Visits · الزيارات</span><b id="club-visits">' + c.visits + '</b><span class="cc-unit">of ' + target + ' · من ' + arNum(target) + '</span></div>'
+      + '<div class="cc-stat"><span class="cc-label">Points · النقاط</span><b id="club-points">' + c.points + '</b><span class="cc-unit">this cycle · في الدورة</span></div></div>'
       + clubDots(c.visits, target)
-      + '<p class="cc-spend" id="club-spend">Eligible spend this cycle: <b>' + clubEgp(c.spend) + '</b></p>'
-      + '<p class="cc-next">' + (u ? 'Gift unlocked — choose it below.' : (target - c.visits) + ' more ' + (target - c.visits === 1 ? 'visit' : 'visits') + ' to your gift.') + '</p>'
+      + '<p class="cc-next">' + (u && c.visits === 0 && !c.points
+          ? bi('Cycle ' + c.number + ' starts now — your completed cycle keeps its points and gift.', 'الدورة ' + arNum(c.number) + ' بدأت — الدورة اللي خلصت محتفظة بنقاطها وهديتها.')
+          : bi(left + ' more ' + (left === 1 ? 'visit' : 'visits') + ' to ' + (u ? 'your next gift' : 'your gift') + '.', 'فاضل ' + arNum(left) + ' ' + (left === 1 ? 'زيارة' : 'زيارات') + ' على ' + (u ? 'هديتك الجاية' : 'هديتك') + '.')) + '</p>'
+      + (st.pending_points ? '<p class="cc-pending">' + bi('+' + pts(st.pending_points) + ' on the way (added when you pay and collect).', '+' + ptsAr(st.pending_points) + ' في الطريق (بتتضاف لما تدفع وتستلم).') + '</p>' : '')
       + '<div class="cc-foot"><span>Member · ' + esc(st.member_no || '') + '</span><span>French Bakery</span></div></div>' + msg;
     if (st.reserved) {
-      main += '<p class="club-note" id="club-reserved">' + GIFT_SVG.replace('<svg', '<svg width="14" height="14"') + ' Your gift <b>' + esc(st.reserved.name) + '</b> is reserved on order <b>' + esc(st.reserved.pickup_label) + '</b>. Collect it with your order — it is free.</p>';
+      main += '<p class="club-note" id="club-reserved">' + GIFT_SVG.replace('<svg', '<svg width="14" height="14"') + ' '
+        + bi('Your gift <b>' + esc(st.reserved.name) + '</b> is on order <b>' + esc(st.reserved.pickup_label) + '</b>. Collect it with that order — it is free.',
+             'هديتك <b>' + esc(st.reserved.name) + '</b> على الطلب <b>' + esc(st.reserved.pickup_label) + '</b>. استلمها مع الطلب ده — مجاناً.') + '</p>';
     } else if (u) {
-      main += '<section class="club-unlock" id="club-unlock" aria-labelledby="club-unlock-title"><h3 id="club-unlock-title">Your gift is unlocked</h3>'
-        + '<p>You completed ' + target + ' visits with <b>' + clubEgp(u.spend) + '</b> eligible spend. Choose <b>one</b> gift — it is added free to your next online order.'
-        + (chosen ? ' Chosen: <b>' + esc(giftName(chosen)) + '</b>. Add something to your cart and send it.' : '') + '</p></section>';
+      const cartN = paidCartCount();
+      const p = chosen ? giftProduct(chosen) : null;
+      main = '<section class="club-unlock" id="club-unlock" aria-labelledby="club-unlock-title">'
+        + '<h3 id="club-unlock-title">' + bi('Your gift is unlocked', 'هديتك اتفتحت') + '</h3>'
+        + '<p>' + bi('Cycle ' + u.cycle + ' complete: <b>' + u.visits + ' of ' + target + ' visits</b> · <b>' + pts(u.points) + '</b>. ' + (u.gifts || []).length + ' ' + ((u.gifts || []).length === 1 ? 'gift' : 'gifts') + ' to choose from.',
+            'الدورة ' + arNum(u.cycle) + ' خلصت: <b>' + arNum(u.visits) + ' من ' + arNum(target) + ' زيارات</b> · <b>' + ptsAr(u.points) + '</b>. قدامك ' + arNum((u.gifts || []).length) + ' هدايا تختار منها.') + '</p>'
+        + (chosen
+          ? '<div class="unlock-chosen" id="club-chosen"><span class="uc-media">' + (p ? mediaHTML(p, null, 'thumb') : '') + '</span>'
+            + '<span class="uc-text"><span class="uc-k">' + bi1('Your gift', 'هديتك') + '</span><b>' + esc(giftName(chosen)) + '</b>' + (giftNameAr(chosen) ? '<span class="bi-ar" lang="ar" dir="rtl">' + esc(giftNameAr(chosen)) + '</span>' : '') + '</span>'
+            + '<span class="uc-free">' + bi1('Free', 'مجاناً') + '</span></div>'
+            + '<div class="unlock-actions">'
+            + '<button type="button" class="club-btn" id="club-continue">' + (cartN ? bi1('Continue to cart', 'كمّل للسلة') : bi1('Continue to the menu', 'كمّل للمنيو')) + '</button>'
+            + '<button type="button" class="club-btn club-btn--quiet" id="club-pick-open">' + bi1('Change gift', 'غيّر الهدية') + '</button></div>'
+            + '<p class="club-fine">' + bi('The gift comes free with your next paid order — add at least one item, then send. You can change it until you send.', 'الهدية بتيجي مجاناً مع طلبك المدفوع الجاي — ضيف صنف واحد على الأقل وابعت الطلب. تقدر تغيّرها لحد ما تبعت.') + '</p>'
+          : '<div class="unlock-actions"><button type="button" class="club-btn club-btn--gift" id="club-pick-open">' + GIFT_SVG + ' ' + bi1('Choose my gift', 'اختار هديتي') + '</button></div>'
+            + '<p class="club-fine">' + bi('Pick it now; it is added free to your next paid order.', 'اختارها دلوقتي، وهتتضاف مجاناً لطلبك المدفوع الجاي.') + '</p>')
+        + '</section>' + main;   // first on the page: the action comes before the card
     }
-    if (st.pending_today && !st.visited_today) main += '<p class="club-note">Today\'s visit is on the way — it is added when you pay and collect your order.</p>';
+    if (st.pending_today && !st.visited_today) main += '<p class="club-note">' + bi('Today\'s visit is on the way — it is added when you pay and collect your order.', 'زيارة النهارده في الطريق — بتتحسب لما تدفع وتستلم طلبك.') + '</p>';
     main += club.code
       ? '<div class="club-code" id="club-code"><p><b style="display:inline;font:inherit">Your private recovery code</b></p><b id="club-code-value">' + esc(club.code) + '</b>'
         + '<button type="button" class="club-link" id="club-copy">Copy code</button>'
@@ -2376,89 +2557,113 @@ function renderClub() {
         + (club.codeFresh ? ' It is shown only now.' : '') + '</p></div>'
       : '<div class="club-actions"><button type="button" class="club-link" id="club-rotate">Moving to a new phone? Get a new recovery code</button></div>';
   }
-  const gifts = (member && st.gifts ? st.gifts : club.gifts).slice().sort((a, b) => Number(a.min_spend) - Number(b.min_spend) || a.slot - b.slot);
+  const gifts = (member && st.gifts ? st.gifts : club.gifts).slice().sort((a, b) => Number(a.min_points) - Number(b.min_points) || a.slot - b.slot);
   const choices = clubChoices();
   const u = member ? st.unlocked : null;
+  const cur = member && st.cycle ? st.cycle.points : 0;
   const list = gifts.map(g => {
     const p = giftProduct(g);
     const can = choices.some(x => x.slot === g.slot);
     const isChosen = can && club.chosenGift === g.slot;
+    const need = Number(g.min_points) || 0;
     const state = !member ? ''
-      : can ? (isChosen ? 'Chosen for your next order' : 'Unlocked — tap to choose')
-      : u ? 'Needs ' + clubEgp(g.min_spend) + ' cycle spend'
-      : giftTier(g);
+      : can ? (isChosen ? bi('Your gift ✓', 'هديتك ✓') : bi('Unlocked', 'متاحة ليك'))
+      : u ? bi('Needs ' + pts(need) + ' (you have ' + u.points + ')', 'محتاجة ' + ptsAr(need) + ' (معاك ' + arNum(u.points) + ')')
+      : need > cur ? bi((need - cur) + ' more pts this cycle', 'فاضل ' + ptsAr(need - cur) + ' في الدورة') : bi('Within your points', 'في حدود نقاطك');
     return '<li class="cr' + (can ? ' is-ready' : member && u ? ' is-locked' : '') + (isChosen ? ' is-chosen' : '') + '" data-gift="' + g.slot + '">'
       + '<div class="cr-media">' + (p ? mediaHTML(p, null, 'thumb') : '<div class="ph" aria-hidden="true"><span class="ph-mark">M</span></div>') + '</div>'
-      + '<div class="cr-body"><b>' + esc(giftName(g)) + '</b><span class="cr-cost">' + esc(giftTier(g)) + '</span>' + (state ? '<span class="cr-state">' + esc(state) + '</span>' : '')
-      + (can ? '<button type="button" class="cr-pick" data-pick="' + g.slot + '" aria-pressed="' + isChosen + '">' + (isChosen ? 'Chosen ✓' : 'Choose this gift') + '</button>' : '')
+      + '<div class="cr-body"><b>' + esc(giftName(g)) + '</b>' + (giftNameAr(g) ? '<span class="cr-ar" lang="ar" dir="rtl">' + esc(giftNameAr(g)) + '</span>' : '')
+      + '<span class="cr-cost">' + giftTier(g) + '</span>' + (state ? '<span class="cr-state">' + state + '</span>' : '')
+      + (can ? '<button type="button" class="cr-pick" data-pick="' + g.slot + '" aria-pressed="' + isChosen + '">' + (isChosen ? bi1('Chosen ✓', 'اخترتها ✓') : bi1('Choose', 'اختار')) + '</button>' : '')
       + '</div></li>';
   }).join('');
   const hist = member && st.history && st.history.length
     ? '<section class="club-section" aria-labelledby="club-hist"><h3 id="club-hist">Recent activity</h3><ul class="club-history">'
       + st.history.map(h => h.kind === 'gift'
-          ? '<li><span>Gift · ' + esc(h.label || '') + '</span><span class="pos">' + (h.status === 'redeemed' ? 'Collected' : 'Reserved') + '</span></li>'
-          : '<li><span>' + (h.new_visit && !h.reversed ? 'Visit' : h.reversed ? 'Visit returned' : 'Same-day spend') + ' · order ' + esc(h.label || '') + (h.returned ? ' (part returned)' : '') + '</span>'
-            + '<span class="' + (h.reversed ? 'neg' : 'pos') + '">' + clubEgp(h.amount) + '</span></li>').join('')
+          ? '<li><span>' + bi('Gift · ' + esc(h.label || ''), 'هدية · ' + esc(h.label || '')) + '</span><span class="pos">' + (h.status === 'redeemed' ? bi('Collected', 'اتسلمت') : bi('Reserved', 'محجوزة')) + '</span></li>'
+          : '<li><span>' + (h.reversed ? bi('Visit returned', 'زيارة اترجعت') : h.new_visit ? bi('Visit', 'زيارة') : bi('Same-day points', 'نقاط نفس اليوم')) + ' · ' + esc(h.label || '') + (h.returned ? ' ' + bi('(part returned)', '(مرتجع جزئي)') : '') + '</span>'
+            + '<span class="' + (h.reversed ? 'neg' : 'pos') + '">+' + pts(h.points) + '</span></li>').join('')
       + '</ul></section>' : '';
   view.innerHTML = '<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>'
     + main
-    + '<section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Gifts</h3>'
-    + '<p class="club-sub">' + gifts.length + ' gifts · after ' + target + ' visits, choose one — higher cycle spend unlocks more</p>'
+    + '<section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Gifts · الهدايا</h3>'
+    + '<p class="club-sub">' + bi(gifts.length + ' gifts · after ' + target + ' visits, choose one — more points in a cycle unlock more', arNum(gifts.length) + ' هدايا · بعد ' + arNum(target) + ' زيارات اختار واحدة — نقاط أكتر في الدورة = اختيارات أكتر') + '</p>'
     + '<ul class="club-rewards">' + list + '</ul></section>'
     + hist
-    + '<section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works</h3><ol class="club-how">'
-    + '<li>Join for free — this browser remembers your card. No SMS and no phone number needed.</li>'
-    + '<li>Each paid and collected online order with an eligible item is one visit (one per day). A second order the same day adds to your eligible spend.</li>'
-    + '<li>Water and soft drinks don\'t count; Red Bull does. Only what you pay for eligible items counts as spend.</li>'
-    + '<li>After ' + target + ' visits, choose one gift for your next order — the cashier hands it over free at pickup.</li>'
-    + '<li>New phone? Use your private recovery code to move your card.</li></ol></section>';
+    + '<section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works · إزاي بتشتغل</h3><ol class="club-how">'
+    + '<li>' + bi('Join for free — this browser remembers your card. No SMS and no phone number needed.', 'اشترك مجاناً — المتصفح ده بيفتكر كارتك. من غير SMS ومن غير رقم موبايل.') + '</li>'
+    + '<li>' + bi('Each paid and collected online order with an eligible item is one visit (one per day). A second order the same day adds points only.', 'كل طلب أونلاين مدفوع ومستلم فيه صنف محسوب = زيارة (زيارة واحدة في اليوم). طلب تاني في نفس اليوم بيزود النقاط بس.') + '</li>'
+    + '<li>' + bi('Each item earns the points shown in your cart. Water and soft drinks don\'t count; Red Bull does. Free gifts earn no points.', 'كل صنف بيكسبك النقاط اللي ظاهرة في السلة. المياه والمشروبات الغازية مش محسوبة، والريد بول محسوب. الهدايا المجانية ما بتكسبش نقاط.') + '</li>'
+    + '<li>' + bi('After ' + target + ' visits, choose one gift your cycle\'s points reach. It comes free with your next paid order; the next cycle starts at 0.', 'بعد ' + arNum(target) + ' زيارات اختار هدية من اللي نقاط دورتك توصلها. بتيجي مجاناً مع طلبك المدفوع الجاي، والدورة الجديدة بتبدأ من صفر.') + '</li>'
+    + '<li>' + bi('New phone? Use your private recovery code to move your card.', 'موبايل جديد؟ استخدم كود الاسترجاع الخاص بيك عشان تنقل كارتك.') + '</li></ol></section>';
 }
-/* The cart: will this order earn a visit, add spend only, or hold only excluded items? */
+
+/* The cart: points and visit of this order; the gift (shown as a free line by renderCart). */
+function cartPoints(items) { return items.filter(p => p.webClub).reduce((s, p) => s + (p.webPoints || 0) * cart[p.id], 0); }
 function renderCartClub() {
   const box = document.getElementById('cart-club');
   if (!box) return;
   const items = WEB_ORDERS ? products.filter(p => cart[p.id] && canOrder(p)) : [];
-  if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
   const st = club.status || {};
   const member = st.member === true;
+  const choices = clubChoices();
+  if (!items.length && !(member && choices.length)) { box.hidden = true; box.innerHTML = ''; return; }
   const target = st.target || club.target || 5;
-  const elig = items.filter(p => p.webClub).reduce((s, p) => s + p.price * cart[p.id], 0);
-  let kind, html;
+  const elig = items.some(p => p.webClub);
+  const points = cartPoints(items);
+  let kind, html = '';
   if (!member) {
     kind = 'guest';
-    html = STAR_SVG + '<b>Marinette Club:</b> ' + (elig > 0 ? 'this order could count as a visit.' : 'drinks like water and soft drinks don\'t count as a visit.')
-      + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.';
-  } else {
+    html = STAR_SVG + bi('<b>Marinette Club:</b> ' + (elig ? 'this order could earn a visit and ' + pts(points) + '.' : 'water and soft drinks don\'t earn visits or points.') + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.',
+      '<b>Marinette Club:</b> ' + (elig ? 'الطلب ده ممكن يكسبك زيارة و' + ptsAr(points) + '.' : 'المياه والمشروبات الغازية ما بتكسبش زيارات ولا نقاط.') + ' <a href="#club" onclick="toggleCart(false)">اشترك مجاناً</a> — أو كمّل كضيف.');
+  } else if (items.length) {
     const u = st.unlocked;
-    if (elig <= 0) { kind = 'excluded'; html = STAR_SVG + 'Only excluded items (like water and soft drinks): this order earns <b>no visit</b> and no eligible spend.'; }
-    else if (st.visited_today || st.pending_today) { kind = 'spend'; html = STAR_SVG + 'Adds <b>' + clubEgp(elig) + '</b> eligible spend. Today\'s visit is already counted (one visit per day).'; }
-    else { kind = 'visit'; const n = u ? 1 : Math.min((st.cycle ? st.cycle.visits : 0) + 1, target);
-      html = STAR_SVG + 'Earns a visit — <b>' + n + ' of ' + target + '</b>' + (u ? ' in your next cycle' : '') + ' — and <b>' + clubEgp(elig) + '</b> eligible spend.'; }
-    if (kind !== 'excluded') html += ' Counted when you pay and collect it.';
-    if (st.reserved) html += '<p style="margin-top:6px">' + GIFT_SVG + 'Your gift is reserved on order <b>' + esc(st.reserved.pickup_label) + '</b>.</p>';
-    const choices = clubChoices();
-    if (choices.length) {
-      const chosen = clubChosen();
-      html += '<fieldset class="cart-gift" id="cart-gift"><legend>' + GIFT_SVG + 'Your Marinette Club gift — choose one</legend>'
-        + choices.map(g => '<label><input type="radio" name="club-gift" value="' + g.slot + '"' + (chosen && chosen.slot === g.slot ? ' checked' : '') + '><span>' + esc(giftName(g)) + '</span><span class="free">Free</span></label>').join('')
-        + '<label><input type="radio" name="club-gift" value=""' + (!chosen ? ' checked' : '') + '><span>Not this time (keep it for later)</span></label></fieldset>';
-    }
+    if (!elig) { kind = 'excluded'; html = STAR_SVG + bi('Only excluded items (like water and soft drinks): this order earns <b>no visit</b> and no points.', 'أصناف مستثناة بس (زي المياه والمشروبات الغازية): الطلب ده <b>مش هيكسب زيارة</b> ولا نقاط.'); }
+    else if (st.visited_today || st.pending_today) { kind = 'points'; html = STAR_SVG + bi('Adds <b>' + pts(points) + '</b>. Today\'s visit is already counted (one visit per day).', 'بيزود <b>' + ptsAr(points) + '</b>. زيارة النهارده محسوبة خلاص (زيارة واحدة في اليوم).'); }
+    else { kind = 'visit'; const n = u ? Math.min((st.cycle ? st.cycle.visits : 0) + 1, target) : Math.min((st.cycle ? st.cycle.visits : 0) + 1, target);
+      html = STAR_SVG + bi('Earns a visit (<b>' + n + ' of ' + target + '</b>' + (u ? ', next cycle' : '') + ') and <b>' + pts(points) + '</b>.', 'بيكسبك زيارة (<b>' + arNum(n) + ' من ' + arNum(target) + '</b>' + (u ? '، الدورة الجاية' : '') + ') و<b>' + ptsAr(points) + '</b>.'); }
+    if (kind !== 'excluded') html += '<span class="cc-when">' + bi('Counted when you pay and collect.', 'بتتحسب لما تدفع وتستلم.') + '</span>';
+  } else kind = 'gift';
+  if (member && st.reserved) html += '<p style="margin-top:6px">' + GIFT_SVG + bi('Your gift is on order <b>' + esc(st.reserved.pickup_label) + '</b>.', 'هديتك على الطلب <b>' + esc(st.reserved.pickup_label) + '</b>.') + '</p>';
+  if (member && choices.length && !clubChosen()) {
+    html += '<div class="cart-gift-cta"><span>' + GIFT_SVG + bi('You have a free gift to choose.', 'عندك هدية مجانية تختارها.') + '</span>'
+      + '<button type="button" class="club-btn club-btn--gift" data-open-gifts>' + bi1('Choose my gift', 'اختار هديتي') + '</button></div>';
   }
   box.dataset.kind = kind;
   box.innerHTML = html;
-  box.hidden = false;
+  box.hidden = !html;
 }
-document.addEventListener('change', e => {
-  if (e.target && e.target.name === 'club-gift') { club.chosenGift = e.target.value ? Number(e.target.value) : null; if (clubIsOpen()) renderClub(); }
-});
+/* The chosen gift as a free cart line (above the paid items' total). */
+function cartGiftRowHTML() {
+  const g = clubChosen();
+  if (!g) return '';
+  const p = giftProduct(g);
+  const paid = paidCartCount();
+  return '<div class="cart-gift-row" id="cart-gift-row">'
+    + '<div class="cgr-media">' + (p ? mediaHTML(p, null, 'thumb') : '') + '</div>'
+    + '<div class="cgr-text"><span class="cgr-k">' + GIFT_SVG + bi1('Marinette Club gift', 'هدية') + '</span>'
+    + '<strong>' + esc(giftName(g)) + '</strong>' + (giftNameAr(g) ? '<span class="bi-ar" lang="ar" dir="rtl">' + esc(giftNameAr(g)) + '</span>' : '')
+    + '<small>' + (paid ? bi('Comes free with this paid order.', 'بتيجي مجاناً مع الطلب المدفوع ده.') : bi('Comes free with your next paid order — add at least one item.', 'بتيجي مجاناً مع طلبك المدفوع الجاي — ضيف صنف واحد على الأقل.')) + '</small>'
+    + '<span class="cgr-actions"><button type="button" class="club-link" data-open-gifts>' + bi1('Change gift', 'غيّر الهدية') + '</button>'
+    + '<button type="button" class="club-link" id="cart-gift-remove">' + bi1('Not this time', 'مش المرة دي') + '</button></span></div>'
+    + '<div class="cgr-price">' + bi1('Free', 'مجاناً') + '<s>' + esc(g.price ? Number(g.price) + ' EGP' : '') + '</s></div></div>';
+}
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('#club-join, #club-recover-open, #club-rotate, #club-copy, [data-pick]');
+  const t = e.target.closest && e.target.closest('#club-join, #club-recover-open, #club-rotate, #club-copy, [data-pick], #club-pick-open, [data-open-gifts], #gs-close, #club-continue, #cart-gift-remove, .gift-sheet');
   if (!t || !window.webClub) return;
   if (t.id === 'club-join') window.webClub.join();
   else if (t.id === 'club-recover-open') { club.mode = club.mode === 'recover' ? '' : 'recover'; club.msg = ''; renderClub(); const i = document.getElementById('club-code-input'); if (i) i.focus(); }
   else if (t.id === 'club-rotate') window.webClub.rotate();
   else if (t.id === 'club-copy') { try { navigator.clipboard.writeText(club.code); club.msg = 'Code copied.'; club.msgOk = true; } catch (err) { club.msg = 'Select the code and copy it.'; club.msgOk = false; } renderClub(); }
   else if (t.dataset.pick) clubChoose(Number(t.dataset.pick));
+  else if (t.id === 'club-pick-open' || t.hasAttribute('data-open-gifts')) openGiftSheet();
+  else if (t.id === 'gs-close') closeGiftSheet();
+  else if (t.id === 'cart-gift-remove') clubClearGift();
+  else if (t.id === 'club-continue') {
+    if (paidCartCount()) toggleCart(true);
+    else { closeClub(); history.replaceState(null, '', '#catnav'); const m = document.getElementById('catnav'); if (m) m.scrollIntoView({ behavior: 'smooth' }); showToast('Add an item — your gift comes free with it'); }
+  }
+  else if (t.classList.contains('gift-sheet') && e.target === t) closeGiftSheet();   // the dimmed area
 });
 document.addEventListener('submit', e => {
   if (e.target && e.target.id === 'club-recover-form') { e.preventDefault(); if (window.webClub) window.webClub.recover(document.getElementById('club-code-input').value); }
@@ -2970,6 +3175,7 @@ syncCartUI();
         p.webHidden = !!(i && i.visible === false);
         p.webState = i ? i.state || (i.orderable ? 'orderable' : 'kiosk_only') : 'kiosk_only';
         p.webClub = !!(i && i.club_eligible);   // P41e: counts toward a Marinette Club visit
+        p.webPoints = i && i.club_eligible ? Number(i.club_points) || 0 : 0;   // P41f: points per unit
         // The POS price whenever the POS knows the item (also while it is sold out).
         if (i && i.price !== null && i.price !== undefined) p.price = Number(i.price);
       });
@@ -2978,7 +3184,7 @@ syncCartUI();
       club.gifts = (m.club && m.club.gifts) || [];
       if (m.club && m.club.target) club.target = m.club.target;
       if (clubIsOpen()) renderClub();
-      renderCartClub();
+      renderCart();
       // Re-draw only when something changed (keeps the customer's place in the menu).
       if (sig !== menuSig) {
         menuSig = sig;
@@ -3070,6 +3276,7 @@ syncCartUI();
       const r = await rpc('web_order_submit', { p_order_id: pend.id, p_order: order });
       if (r.ok && r.order_number) {
         club.chosenGift = null;
+        clubStoreGift();
         refreshClub();
         setActive({ id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
         writeJson(PENDING_KEY, null);
@@ -3124,9 +3331,9 @@ syncCartUI();
         loadMenu();
         return;
       }
-      case 'club_unknown_member': clubForget(); club.status = { member: false }; writeJson(PENDING_KEY, null); renderCartClub(); rv.textContent = 'Your Marinette Club card is no longer on this browser (it was moved to another device). Tap Send to order as a guest, or open Club to recover it.'; return;
-      case 'gift_unavailable': club.chosenGift = null; writeJson(PENDING_KEY, null); if (r.card) club.status = r.card; renderCartClub(); refreshClub();
-        rv.textContent = r.reason === 'min_spend' ? 'That gift needs more eligible spend in your cycle. Please choose another gift.' : r.reason === 'no_unlocked_cycle' ? 'Your gift was already used on another order. Tap Send to order without it.' : 'That gift is not available right now. Please choose another gift.'; return;
+      case 'club_unknown_member': clubForget(); club.status = { member: false }; writeJson(PENDING_KEY, null); renderCart(); rv.textContent = 'Your Marinette Club card is no longer on this browser (it was moved to another device). Tap Send to order as a guest, or open Club to recover it.'; return;
+      case 'gift_unavailable': club.chosenGift = null; clubStoreGift(); writeJson(PENDING_KEY, null); if (r.card) club.status = r.card; renderCart(); refreshClub();
+        rv.textContent = r.reason === 'min_points' ? 'That gift needs more points in your cycle. Please choose another gift.' : r.reason === 'no_unlocked_cycle' ? 'Your gift was already used on another order. Tap Send to order without it.' : 'That gift is not available right now. Please choose another gift.'; return;
       case 'too_many_open_orders': rv.textContent = 'You already have two open orders. Please collect them first or ask at the kiosk.'; return;
       case 'rate_limited': rv.textContent = 'Too many attempts. Please wait a little or order at the kiosk.'; return;
       case 'conflict': writeJson(PENDING_KEY, null); rv.textContent = 'Your order changed while it was being sent. Please tap Send again.'; return;
@@ -3180,9 +3387,18 @@ syncCartUI();
     document.getElementById('ws-text').textContent = copy[0];
     document.getElementById('ws-ar').textContent = copy[1];
     document.getElementById('ws-lines').innerHTML = (o.lines || []).map(l => l.club_gift
-      ? `<li><span class="ws-gift">${esc(l.quantity)} × ${esc(l.name)} · Marinette Club gift</span><span class="ws-gift">Free</span></li>`
+      ? `<li><span class="ws-gift">${esc(l.quantity)} × ${esc(l.name)} · Marinette Club gift <span lang="ar" dir="rtl">(هدية)</span></span><span class="ws-gift">Free · مجاناً</span></li>`
       : `<li><span>${esc(l.quantity)} × ${esc(l.name)}</span><span>${esc(l.line_total)} EGP</span></li>`).join('');
     if (o.status === 'collected' && o.club_member) refreshClub();
+    // P41f: the points this order earns (members), and that the gift is free.
+    const wc = document.getElementById('ws-club');
+    if (wc) {
+      const hasGift = (o.lines || []).some(l => l.club_gift);
+      const earned = o.club_member && o.club_points !== null && o.club_points !== undefined;
+      wc.hidden = !earned && !hasGift;
+      wc.innerHTML = (earned ? bi('Marinette Club: <b>+' + pts(o.club_points) + '</b> ' + (o.status === 'collected' ? 'added to your card.' : 'when you pay and collect.'), 'Marinette Club: <b>+' + ptsAr(o.club_points) + '</b> ' + (o.status === 'collected' ? 'اتضافت لكارتك.' : 'لما تدفع وتستلم.')) : '')
+        + (hasGift ? bi('Your gift is free — you pay only for the other items.', 'هديتك مجاناً — بتدفع تمن باقي الأصناف بس.') : '');
+    }
     document.getElementById('ws-total').textContent = o.total + ' EGP';
     // After 10 minutes without confirmation (or if the kiosk could not accept it): a status enquiry, same number.
     const ask = (o.status === 'received' && o.waited_seconds >= 600) || o.status === 'rejected' || o.status === 'expired';
@@ -3301,11 +3517,11 @@ syncCartUI();
         if (token && r.unknown_token) { clubForget(); club.msg = 'This card was moved to another browser. Use your recovery code to bring it back.'; club.msgOk = false; }
         club.status = r;
         if (r.gifts) club.gifts = r.gifts;
-        if (!clubChosen()) club.chosenGift = null;
+        clubRestoreGift();
       }
     } catch (e) { /* offline: keep the last card */ }
     if (clubIsOpen()) renderClub();
-    renderCartClub();
+    renderCart();
   }
   async function clubJoin() {
     if (club.busy) return;
@@ -3317,7 +3533,7 @@ syncCartUI();
       if (r.ok) { clubSave(r); writeJson(CLUB_JOIN_KEY, null); club.status = r; club.code = r.recovery_code; club.codeFresh = true; club.msg = 'Welcome to Marinette Club!'; club.msgOk = true; }
       else { club.msg = r.error === 'rate_limited' ? 'Too many sign-ups from this connection. Please try again later.' : 'Could not join right now. Please try again.'; club.msgOk = false; }
     } catch (e) { club.msg = 'Connection problem. Tap Join again — you will not get two cards.'; club.msgOk = false; }
-    club.busy = false; renderClub(); renderCartClub();
+    club.busy = false; renderClub(); renderCart();
   }
   async function clubRecover(raw) {
     if (club.busy) return;
@@ -3331,7 +3547,7 @@ syncCartUI();
       else if (r.error === 'rate_limited') { club.msg = 'Too many wrong codes. Please wait 15 minutes and try again.'; club.msgOk = false; }
       else { club.msg = 'That code is not right.' + (r.attempts_left !== undefined ? ' ' + r.attempts_left + ' attempts left.' : ''); club.msgOk = false; }
     } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
-    club.busy = false; renderClub(); renderCartClub();
+    club.busy = false; renderClub(); renderCart();
   }
   async function clubRotate() {
     const token = clubToken(); if (!token || club.busy) return;
