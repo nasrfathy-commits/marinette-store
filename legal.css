@@ -96,7 +96,7 @@ a.ft-val:hover{color:var(--accent-on-dark);text-decoration-color:var(--accent-on
 .ft-legal a{color:var(--text-on-dark-2);font-size:.8rem;font-weight:600;text-decoration:none;transition:color .25s}
 .ft-legal a:hover,.ft-legal a[aria-current="page"]{color:var(--accent-on-dark);text-decoration:underline;text-underline-offset:4px}
 .site-footer a:focus-visible{outline-color:var(--accent-on-dark);outline-offset:3px}
-.ft-email{overflow-wrap:normal}
+.ft-email{overflow-wrap:normal;white-space:nowrap}
 @media (min-width:768px){.ft-info{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr)}}
 
 @media print{

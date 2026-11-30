@@ -804,7 +804,7 @@ a.ft-val:hover{color:var(--accent-on-dark);text-decoration-color:var(--accent-on
 .ft-legal a{color:var(--text-on-dark-2);font-size:.8rem;font-weight:600;text-decoration:none;transition:color .25s}
 .ft-legal a:hover{color:var(--accent-on-dark);text-decoration:underline;text-underline-offset:4px}
 .site-footer a:focus-visible{outline:2px solid var(--accent-on-dark);outline-offset:3px;border-radius:4px}
-.ft-email{overflow-wrap:normal}   /* wraps only after the "@" (<wbr>), never mid-word */
+.ft-email{overflow-wrap:normal;white-space:nowrap}   /* the full address on one line */
 @media (min-width:768px){.ft-info{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:var(--s5)}}
 .ft-btn[hidden]{display:none}
 @media (min-width:768px){.site-footer{padding-bottom:var(--s8)}}
@@ -1223,19 +1223,19 @@ html.gift-sheet-open{overflow:hidden}
     <div class="ft-item">
       <span class="ft-lbl">Visit Us</span>
       <!-- TODO: replace this search link with the kiosk's exact Google Maps pin (Share → Copy link). -->
-      <a class="ft-val" href="https://www.google.com/maps/search/?api=1&amp;query=British+University+El+Shorouk+Cairo+Egypt" target="_blank" rel="noopener">British University, El Shorouk,<br>Cairo, Egypt</a>
+      <a class="ft-val" href="https://www.google.com/maps/search/?api=1&amp;query=British+University+El+Shorouk+Cairo+Egypt" target="_blank" rel="noopener"><bdi dir="ltr">British University, El Shorouk,<br>Cairo, Egypt</bdi></a>
     </div>
     <div class="ft-item">
       <span class="ft-lbl">Call</span>
-      <a class="ft-val" href="tel:+201114535096" dir="ltr">0111 453 5096</a>
+      <a class="ft-val" href="tel:+201114535096"><bdi dir="ltr">0111 453 5096</bdi></a>
     </div>
     <div class="ft-item">
       <span class="ft-lbl">Email</span>
-      <a class="ft-val ft-email" href="mailto:marinettebakery.egypt@gmail.com">marinettebakery.egypt@<wbr>gmail.com</a>
+      <a class="ft-val ft-email" href="mailto:marinettebakery.eg@gmail.com"><bdi dir="ltr">marinettebakery.eg@gmail.com</bdi></a>
     </div>
     <div class="ft-item">
       <span class="ft-lbl">Hours</span>
-      <span class="ft-val">8:00 AM – 4:00 PM</span>
+      <span class="ft-val"><bdi dir="ltr">8:00 AM – 4:00 PM</bdi></span>
     </div>
   </div>
 
@@ -1828,6 +1828,19 @@ function categoryHTML(c, idx) {
     </section>`;
 }
 
+/* Subtle reveal on scroll. Every render calls this again: the menu is re-drawn when the POS
+   menu (prices, the manager's shown / sold-out switches) arrives, and the new cards must be
+   watched too, or they stay invisible (the Best Sellers tiles once did). */
+var revealIO = null;
+function observeReveals() {
+  const els = document.querySelectorAll('.reveal:not(.in)');
+  if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
+  revealIO = revealIO || new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+  els.forEach(el => revealIO.observe(el));
+}
+
 function renderMenu() {
   // Best Sellers: set product.featured = 1..10 to fill it. With no featured
   // products the section, its header link and its nav chips stay hidden.
@@ -1851,6 +1864,7 @@ function renderMenu() {
     return `<a class="chip" href="#${c.id}">${ico}<span>${esc(c.label)}</span></a>`;
   }).join('');
   document.getElementById('sheet-links').innerHTML = bestLink.concat(visibleCategories).map(c => `<a href="#${c.id}">${iconSVG(c.id)}${esc(c.label)}</a>`).join('');
+  observeReveals();
 }
 
 const cart = {};
@@ -3095,16 +3109,8 @@ syncCartUI();
   window.addEventListener('resize', onScroll);
   onScroll();
 
-  // Subtle reveal on scroll
-  const reveals = [].slice.call(document.querySelectorAll('.reveal'));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
-    reveals.forEach(el => io.observe(el));
-  } else {
-    reveals.forEach(el => el.classList.add('in'));
-  }
+  // Subtle reveal on scroll (observeReveals runs again after every menu render)
+  observeReveals();
 })();
 </script>
 
