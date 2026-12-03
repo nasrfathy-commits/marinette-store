@@ -16,6 +16,10 @@ gtag('js', new Date());
 gtag('config', 'G-2PDLXGQN6C');
 </script>
 
+<!-- POS server, read-only for this page: the browse-only menu feed and Marinette Club (registration and card).
+     Publishable key (public by design; the server allows only the website functions). Ordering stays off:
+     it needs window.MARINETTE_WEB_ORDERS, which this page does not set. -->
+<script>window.MARINETTE_MENU_FEED = { url: 'https://sdibbgfdldmhsedjqfrk.supabase.co', key: 'sb_publishable_fGbbKXvX2oBlkiOutL63fA_WhLRQRxB' };</script>
 <script>
 /* ===== MENU-ONLY MODE (temporary: online ordering paused) =====
    true  = browse-only digital menu: no cart, checkout or WhatsApp ordering; the
@@ -29,6 +33,9 @@ const WEB_ORDERS = window.MARINETTE_WEB_ORDERS || null;
 /* P41d: a read-only menu feed for browse-only mode (no ordering): the same POS server
    (url + public key, web_menu only). Prices and hidden items then follow the POS live. */
 const MENU_FEED = WEB_ORDERS || window.MARINETTE_MENU_FEED || null;
+/* Marinette Club: registration and the card work with either config; visits come only from
+   online orders, so they stay inactive while ordering is off. */
+const CLUB_API = WEB_ORDERS || MENU_FEED;
 const MENU_ONLY_MODE = !WEB_ORDERS;
 document.documentElement.classList.add('js');
 if (MENU_ONLY_MODE) document.documentElement.classList.add('menu-only');
@@ -2498,7 +2505,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && club.sheet
 /* ---- The Club tab ---- */
 function renderClub() {
   const view = document.getElementById('club');
-  if (!WEB_ORDERS) {
+  if (!CLUB_API) {
     view.innerHTML = '<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>'
       + '<div class="club-soon"><span class="club-mono" style="margin:0 auto" aria-hidden="true"></span>'
       + '<p>' + bi('Collect visits with every order and enjoy exclusive gifts.', 'اجمع زياراتك مع كل طلب واستمتع بهدايا حصرية.') + '</p><span class="soon-badge">Coming soon</span></div>';
@@ -2612,6 +2619,7 @@ function renderClub() {
           : '<li><span>' + (h.reversed ? bi('Visit returned', 'زيارة اترجعت') : h.new_visit ? bi('Visit', 'زيارة') : bi('Same-day order', 'طلب في نفس اليوم')) + ' · ' + esc(h.label || '') + (h.returned ? ' ' + bi('(part returned)', '(مرتجع جزئي)') : '') + '</span>'
             + '<span class="' + (h.reversed ? 'neg' : 'pos') + '">' + (h.reversed ? '—' : '✓') + '</span></li>').join('')
       + '</ul></section>' : '';
+  if (!WEB_ORDERS && member) main += '<p class="club-note">' + bi('Visits are collected with orders from our online menu, which opens soon. Your card is ready.', 'الزيارات بتتحسب مع الطلبات من المنيو أونلاين، واللي هيفتح قريب. كارتك جاهز.') + '</p>';
   view.innerHTML = '<header class="club-head"><span class="kicker">Membership</span><h2 id="club-title">Marinette Club</h2></header>'
     + main
     + '<section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Gifts · الهدايا</h3>'
@@ -2725,7 +2733,10 @@ if (!WEB_ORDERS && MENU_FEED) {
       const res = await fetch(MENU_FEED.url + '/rest/v1/rpc/web_menu', { method: 'POST', headers, body: '{}' });
       if (!res.ok) return;
       const m = await res.json();
-      const sig = JSON.stringify((m.items || []).map(i => [i.slug, i.price, i.visible]));
+      club.gifts = (m.club && m.club.gifts) || [];
+      if (m.club && m.club.target) club.target = m.club.target;
+      if (clubIsOpen()) renderClub();
+      const sig = JSON.stringify((m.items || []).map(i => [i.slug, i.price, i.visible, i.club_eligible, i.club_points]));
       if (sig === feedSig) return;
       feedSig = sig;
       const bySlug = {};
@@ -2735,6 +2746,8 @@ if (!WEB_ORDERS && MENU_FEED) {
         if (!i) return;
         if (i.price !== null && i.price !== undefined) p.price = Number(i.price);
         p.webHidden = i.visible === false;
+        p.webClub = !!i.club_eligible;
+        p.webPoints = i.club_eligible ? Number(i.club_points) || 0 : 0;
       });
       renderMenu();
       if (document.getElementById('pdetail').classList.contains('open')) pdRefresh();
@@ -3128,6 +3141,108 @@ syncCartUI();
 </script>
 
 <script>
+/* ============ Marinette Club (P41e): this browser's member token; join, recovery, a new code ============
+   Shared by the ordering script and the browse-only menu: rpc calls the POS server. Returns refreshClub. */
+function initClub(rpc) {
+  const store = () => { try { return window.localStorage; } catch (e) { return null; } };
+  const readJson = k => { try { const ls = store(); return JSON.parse(ls ? ls.getItem(k) || 'null' : 'null'); } catch (e) { return null; } };
+  const writeJson = (k, v) => { try { const ls = store(); if (ls) v === null ? ls.removeItem(k) : ls.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  const CLUB_JOIN_KEY = 'marinette.club.join.v1';   // { id, at }: a join being sent (a retry reuses the id)
+  let recoverReq = null;                             // { id, code, at }: the same for a recovery
+  async function refreshClub() {
+    const token = clubToken();
+    try {
+      const r = await rpc('club_status', { p_token: token });
+      if (r && r.ok) {
+        if (token && r.unknown_token) { clubForget(); club.msg = 'This card was moved to another browser. Use your recovery code to bring it back.'; club.msgAr = 'الكارت ده اتنقل لمتصفح تاني. استخدم كود الاسترجاع عشان ترجّعه.'; club.msgOk = false; }
+        club.loaded = true; club.loadError = false;
+        club.status = r;
+        if (r.gifts) club.gifts = r.gifts;
+        clubRestoreGift();
+      }
+    } catch (e) { club.loadError = true; /* offline: keep the last card */ }
+    if (clubIsOpen()) renderClub();
+    renderCart();
+  }
+  async function clubJoin() {
+    // Synchronous guard first: a double tap sends one request (the request id below also makes a
+    // retry after a lost answer return the same card instead of a second one).
+    if (club.busy) return;
+    // This browser already holds a card: never create another one over it (that would replace
+    // the member's identity). Show the saved card instead.
+    if (clubToken() !== null) { refreshClub(); return; }
+    club.busy = true; club.msg = ''; club.msgAr = ''; renderClub();
+    let req = readJson(CLUB_JOIN_KEY);
+    if (!req || Date.now() - req.at > 9 * 60e3) { req = { id: uuid(), at: Date.now() }; writeJson(CLUB_JOIN_KEY, req); }
+    try {
+      const r = await rpc('club_join', { p_request_id: req.id });
+      // Success only when the server confirmed a card (token + member): nothing is shown before.
+      if (r && r.ok && /^[0-9a-f]{64}$/.test(r.token || '') && r.member === true) {
+        clubSave(r); writeJson(CLUB_JOIN_KEY, null); club.status = r; club.loaded = true; club.loadError = false;
+        club.code = r.recovery_code; club.codeFresh = true;
+        club.msg = 'Welcome to Marinette Club! Your member number is ' + (r.member_no || '') + '.';
+        // U+2066/U+2069: the Latin member number keeps its order inside the Arabic sentence.
+        club.msgAr = 'أهلاً بيك في Marinette Club! رقم عضويتك \u2066' + (r.member_no || '') + '\u2069.'; club.msgOk = true;
+      } else if (r && r.error === 'rate_limited') {
+        club.msg = 'Too many sign-ups from this connection. Please try again later.'; club.msgAr = 'محاولات اشتراك كتير من نفس الاتصال. حاول تاني بعد شوية.'; club.msgOk = false;
+      } else {
+        club.msg = 'Could not join right now. Please try again.'; club.msgAr = 'مقدرناش نسجّلك دلوقتي. حاول تاني.'; club.msgOk = false;
+      }
+    } catch (e) {
+      club.msg = 'Connection problem. Tap Join again — you will not get two cards.';
+      club.msgAr = 'في مشكلة في الاتصال. اضغط «انضم للنادي مجانًا» تاني — مش هيتعملك كارتين.'; club.msgOk = false;
+    }
+    club.busy = false; renderClub(); renderCart();
+  }
+  async function clubRecover(raw) {
+    if (club.busy) return;
+    const code = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (code.length !== 16) { club.msg = 'The code has 16 letters and numbers (XXXX-XXXX-XXXX-XXXX).'; club.msgOk = false; renderClub(); return; }
+    if (!recoverReq || recoverReq.code !== code || Date.now() - recoverReq.at > 9 * 60e3) recoverReq = { id: uuid(), code, at: Date.now() };
+    club.busy = true; renderClub();
+    try {
+      const r = await rpc('club_recover', { p_code: code, p_request_id: recoverReq.id });
+      if (r.ok) { clubSave(r); recoverReq = null; club.status = r; club.mode = ''; club.code = r.recovery_code; club.codeFresh = true; club.msg = 'Your card is on this browser now. Your old code no longer works — here is your new one.'; club.msgOk = true; }
+      else if (r.error === 'rate_limited') { club.msg = 'Too many wrong codes. Please wait 15 minutes and try again.'; club.msgOk = false; }
+      else { club.msg = 'That code is not right.' + (r.attempts_left !== undefined ? ' ' + r.attempts_left + ' attempts left.' : ''); club.msgOk = false; }
+    } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
+    club.busy = false; renderClub(); renderCart();
+  }
+  async function clubRotate() {
+    const token = clubToken(); if (!token || club.busy) return;
+    club.busy = true;
+    try {
+      const r = await rpc('club_rotate_code', { p_token: token });
+      if (r.ok) { club.code = r.recovery_code; club.codeFresh = true; club.msg = 'New recovery code — the old one no longer works.'; club.msgOk = true; }
+      else if (r.error === 'unknown_member') { await refreshClub(); }
+    } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
+    club.busy = false; renderClub();
+  }
+  window.webClub = { join: clubJoin, recover: clubRecover, rotate: clubRotate, refresh: refreshClub };
+  // Another tab of this browser joined, recovered or was signed out.
+  window.addEventListener('storage', e => { if (e.key === CLUB_KEY) refreshClub(); });
+  window.webClubRefresh = refreshClub;
+  // While the Club tab is open, the card follows collections and returns.
+  setInterval(() => { if (clubIsOpen() && document.visibilityState === 'visible') refreshClub(); }, 10000);
+  return refreshClub;
+}
+
+/* Browse-only menu (ordering off) with a server feed: the Club runs on that server. */
+if (!WEB_ORDERS && MENU_FEED) {
+  // Marinette Club without ordering: join, card and recovery (no visits until ordering opens).
+  const refreshClub = initClub(async (fn, args) => {
+    const headers = { 'Content-Type': 'application/json', apikey: MENU_FEED.key };
+    if (/^eyJ/.test(MENU_FEED.key)) headers.Authorization = 'Bearer ' + MENU_FEED.key;
+    const res = await fetch(MENU_FEED.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  });
+  refreshClub();
+  if (location.hash === '#club') openClub();
+}
+
 /* ============ P41 · Website orders (cash on pickup) ============
    Talks to the POS server only (never to the kiosk PC):
    web_menu (POS prices + availability) · web_ordering_status (can the kiosk receive now)
@@ -3541,84 +3656,7 @@ syncCartUI();
   window.webStatusClose = () => { writeJson(ACTIVE_KEY, null); clearTimeout(statusTimer); document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = true; };
   window.webSubmit = webSubmit;
 
-  /* ---- Marinette Club (P41e): this browser's member token; join, recovery, a new code ---- */
-  const CLUB_JOIN_KEY = 'marinette.club.join.v1';   // { id, at }: a join being sent (a retry reuses the id)
-  let recoverReq = null;                             // { id, code, at }: the same for a recovery
-  async function refreshClub() {
-    const token = clubToken();
-    try {
-      const r = await rpc('club_status', { p_token: token });
-      if (r && r.ok) {
-        if (token && r.unknown_token) { clubForget(); club.msg = 'This card was moved to another browser. Use your recovery code to bring it back.'; club.msgAr = 'الكارت ده اتنقل لمتصفح تاني. استخدم كود الاسترجاع عشان ترجّعه.'; club.msgOk = false; }
-        club.loaded = true; club.loadError = false;
-        club.status = r;
-        if (r.gifts) club.gifts = r.gifts;
-        clubRestoreGift();
-      }
-    } catch (e) { club.loadError = true; /* offline: keep the last card */ }
-    if (clubIsOpen()) renderClub();
-    renderCart();
-  }
-  async function clubJoin() {
-    // Synchronous guard first: a double tap sends one request (the request id below also makes a
-    // retry after a lost answer return the same card instead of a second one).
-    if (club.busy) return;
-    // This browser already holds a card: never create another one over it (that would replace
-    // the member's identity). Show the saved card instead.
-    if (clubToken() !== null) { refreshClub(); return; }
-    club.busy = true; club.msg = ''; club.msgAr = ''; renderClub();
-    let req = readJson(CLUB_JOIN_KEY);
-    if (!req || Date.now() - req.at > 9 * 60e3) { req = { id: uuid(), at: Date.now() }; writeJson(CLUB_JOIN_KEY, req); }
-    try {
-      const r = await rpc('club_join', { p_request_id: req.id });
-      // Success only when the server confirmed a card (token + member): nothing is shown before.
-      if (r && r.ok && /^[0-9a-f]{64}$/.test(r.token || '') && r.member === true) {
-        clubSave(r); writeJson(CLUB_JOIN_KEY, null); club.status = r; club.loaded = true; club.loadError = false;
-        club.code = r.recovery_code; club.codeFresh = true;
-        club.msg = 'Welcome to Marinette Club! Your member number is ' + (r.member_no || '') + '.';
-        // U+2066/U+2069: the Latin member number keeps its order inside the Arabic sentence.
-        club.msgAr = 'أهلاً بيك في Marinette Club! رقم عضويتك \u2066' + (r.member_no || '') + '\u2069.'; club.msgOk = true;
-      } else if (r && r.error === 'rate_limited') {
-        club.msg = 'Too many sign-ups from this connection. Please try again later.'; club.msgAr = 'محاولات اشتراك كتير من نفس الاتصال. حاول تاني بعد شوية.'; club.msgOk = false;
-      } else {
-        club.msg = 'Could not join right now. Please try again.'; club.msgAr = 'مقدرناش نسجّلك دلوقتي. حاول تاني.'; club.msgOk = false;
-      }
-    } catch (e) {
-      club.msg = 'Connection problem. Tap Join again — you will not get two cards.';
-      club.msgAr = 'في مشكلة في الاتصال. اضغط «انضم للنادي مجانًا» تاني — مش هيتعملك كارتين.'; club.msgOk = false;
-    }
-    club.busy = false; renderClub(); renderCart();
-  }
-  async function clubRecover(raw) {
-    if (club.busy) return;
-    const code = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-    if (code.length !== 16) { club.msg = 'The code has 16 letters and numbers (XXXX-XXXX-XXXX-XXXX).'; club.msgOk = false; renderClub(); return; }
-    if (!recoverReq || recoverReq.code !== code || Date.now() - recoverReq.at > 9 * 60e3) recoverReq = { id: uuid(), code, at: Date.now() };
-    club.busy = true; renderClub();
-    try {
-      const r = await rpc('club_recover', { p_code: code, p_request_id: recoverReq.id });
-      if (r.ok) { clubSave(r); recoverReq = null; club.status = r; club.mode = ''; club.code = r.recovery_code; club.codeFresh = true; club.msg = 'Your card is on this browser now. Your old code no longer works — here is your new one.'; club.msgOk = true; }
-      else if (r.error === 'rate_limited') { club.msg = 'Too many wrong codes. Please wait 15 minutes and try again.'; club.msgOk = false; }
-      else { club.msg = 'That code is not right.' + (r.attempts_left !== undefined ? ' ' + r.attempts_left + ' attempts left.' : ''); club.msgOk = false; }
-    } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
-    club.busy = false; renderClub(); renderCart();
-  }
-  async function clubRotate() {
-    const token = clubToken(); if (!token || club.busy) return;
-    club.busy = true;
-    try {
-      const r = await rpc('club_rotate_code', { p_token: token });
-      if (r.ok) { club.code = r.recovery_code; club.codeFresh = true; club.msg = 'New recovery code — the old one no longer works.'; club.msgOk = true; }
-      else if (r.error === 'unknown_member') { await refreshClub(); }
-    } catch (e) { club.msg = 'Connection problem. Please try again.'; club.msgOk = false; }
-    club.busy = false; renderClub();
-  }
-  window.webClub = { join: clubJoin, recover: clubRecover, rotate: clubRotate, refresh: refreshClub };
-  // Another tab of this browser joined, recovered or was signed out.
-  window.addEventListener('storage', e => { if (e.key === CLUB_KEY) refreshClub(); });
-  window.webClubRefresh = refreshClub;
-  // While the Club tab is open, the card follows collections and returns.
-  setInterval(() => { if (clubIsOpen() && document.visibilityState === 'visible') refreshClub(); }, 10000);
+  const refreshClub = initClub(rpc);
 
   document.documentElement.classList.remove('menu-only');
   cashOnly();
