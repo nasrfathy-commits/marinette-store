@@ -2621,7 +2621,7 @@ function renderClub() {
     + '<section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works · إزاي بتشتغل</h3><ol class="club-how">'
     + '<li>' + bi('Join for free — this browser remembers your card. No SMS and no phone number needed.', 'اشترك مجاناً — المتصفح ده بيفتكر كارتك. من غير SMS ومن غير رقم موبايل.') + '</li>'
     + '<li>' + bi('Each paid and collected online order with an eligible item is one visit — one per day.', 'كل طلب أونلاين مدفوع ومستلم فيه صنف محسوب = زيارة — زيارة واحدة في اليوم.') + '</li>'
-    + '<li>' + bi('Water and soft drinks don\'t count; Red Bull does. A free gift never counts as a visit.', 'المياه والمشروبات الغازية مش محسوبة، والريد بول محسوب. الهدية المجانية ما بتتحسبش زيارة.') + '</li>'
+    + '<li>' + bi('Soft drinks (including water and energy drinks) don\'t count; barista drinks always do. A free gift never counts as a visit.', 'المشروبات الغازية كلها (ومعاها المياه ومشروبات الطاقة) مش محسوبة، ومشروبات الباريستا محسوبة دايمًا. الهدية المجانية ما بتتحسبش زيارة.') + '</li>'
     + '<li>' + bi('After ' + target + ' visits your cycle is complete: exclusive choices open for you. Your gift comes free with your next paid order, and a new cycle begins.', 'بعد ' + arNum(target) + ' زيارات تكتمل دورتك وتتفتحلك اختيارات حصرية. هديتك بتيجي مجاناً مع طلبك المدفوع الجاي، وتبدأ دورة جديدة.') + '</li>'
     + '<li>' + bi('New phone? Use your private recovery code to move your card.', 'موبايل جديد؟ استخدم كود الاسترجاع الخاص بيك عشان تنقل كارتك.') + '</li></ol></section>';
 }
@@ -2640,11 +2640,11 @@ function renderCartClub() {
   let kind, html = '';
   if (!member) {
     kind = 'guest';
-    html = STAR_SVG + bi('<b>Marinette Club:</b> ' + (elig ? 'this order could earn a visit toward your rewards.' : 'water and soft drinks don\'t earn visits.') + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.',
-      '<b>Marinette Club:</b> ' + (elig ? 'الطلب ده ممكن يكسبك زيارة لمكافآتك.' : 'المياه والمشروبات الغازية ما بتكسبش زيارات.') + ' <a href="#club" onclick="toggleCart(false)">انضم للنادي مجانًا</a> — أو كمّل كضيف.');
+    html = STAR_SVG + bi('<b>Marinette Club:</b> ' + (elig ? 'this order could earn a visit toward your rewards.' : 'soft drinks (including water and energy drinks) don\'t earn visits.') + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.',
+      '<b>Marinette Club:</b> ' + (elig ? 'الطلب ده ممكن يكسبك زيارة لمكافآتك.' : 'المشروبات الغازية (ومعاها المياه ومشروبات الطاقة) ما بتكسبش زيارات.') + ' <a href="#club" onclick="toggleCart(false)">انضم للنادي مجانًا</a> — أو كمّل كضيف.');
   } else if (items.length) {
     const u = st.unlocked;
-    if (!elig) { kind = 'excluded'; html = STAR_SVG + bi('Only excluded items (like water and soft drinks): this order earns <b>no visit</b>.', 'أصناف مستثناة بس (زي المياه والمشروبات الغازية): الطلب ده <b>مش هيكسب زيارة</b>.'); }
+    if (!elig) { kind = 'excluded'; html = STAR_SVG + bi('Only soft drinks (water and energy drinks included): this order earns <b>no visit</b>.', 'مشروبات غازية بس (ومعاها المياه ومشروبات الطاقة): الطلب ده <b>مش هيكسب زيارة</b>.'); }
     else if (st.visited_today || st.pending_today) { kind = 'sameday'; html = STAR_SVG + bi('Today\'s visit is already counted (one visit per day) — thank you for coming back.', 'زيارة النهارده محسوبة خلاص (زيارة واحدة في اليوم) — منوّرنا تاني.'); }
     else { kind = 'visit'; const n = u ? Math.min((st.cycle ? st.cycle.visits : 0) + 1, target) : Math.min((st.cycle ? st.cycle.visits : 0) + 1, target);
       html = STAR_SVG + bi('Earns a visit (<b>' + n + ' of ' + target + '</b>' + (u ? ', next cycle' : '') + ').', 'بيكسبك زيارة (<b>' + arNum(n) + ' من ' + arNum(target) + '</b>' + (u ? '، الدورة الجاية' : '') + ').'); }
@@ -3152,7 +3152,20 @@ syncCartUI();
     kiosk_offline: 'Online ordering is paused right now (the kiosk is offline). Your cart is saved — order at the kiosk or on WhatsApp.',
     no_open_shift: 'Online ordering opens when the kiosk opens. Your cart is saved.',
     ordering_off: 'Online ordering is paused right now. Your cart is saved.',
+    outside_hours: 'Ordering is currently closed. Our ordering hours are 8:00 AM – 4:00 PM. · الطلب أونلاين مقفول دلوقتي. مواعيد الطلب من ٨:٠٠ الصبح لحد ٤:٠٠ العصر.',
   };
+  /* P41i: new orders 08:00–16:00 Cairo time. The server decides (and refuses outside the hours);
+     this only closes the button on time between two status checks. */
+  const ORDER_HOURS = { opens: 8 * 60, closes: 16 * 60 };
+  function cairoMinutes() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+      const n = t => Number((parts.find(x => x.type === t) || {}).value);
+      return n('hour') * 60 + n('minute');
+    } catch (e) { return null; }
+  }
+  const withinHours = () => { const m = cairoMinutes(); return m === null || (m >= ORDER_HOURS.opens && m < ORDER_HOURS.closes); };
+  let lastOrdering = null;
   let menuLoaded = false, open = false, statusTimer = 0, pauseTimer = 0, sending = false;
 
   const store = () => { try { return window.localStorage; } catch (e) { return null; } };
@@ -3227,12 +3240,15 @@ syncCartUI();
   }
 
   function applyOrdering(state) {
+    lastOrdering = state;
+    if (state && state.open && !withinHours()) state = Object.assign({}, state, { open: false, reason: 'outside_hours' });
     open = !!(state && state.open);
     const note = document.getElementById('web-pause');
     note.hidden = open;
     note.textContent = open ? '' : (PAUSED[state && state.reason] || PAUSED.ordering_off);
     syncSend();
   }
+  setInterval(() => { if (lastOrdering) applyOrdering(lastOrdering); }, 15000);
   async function checkOrdering() {
     try { applyOrdering(await rpc('web_ordering_status', {})); }
     catch (e) { applyOrdering({ open: false, reason: 'kiosk_offline' }); }
