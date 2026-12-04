@@ -938,6 +938,16 @@ html:not(.club-open) .club-view{display:none}
 .club-code b{display:block;margin:6px 0;font:700 1.35rem/1.3 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--text-primary);user-select:all}
 .club-code p{font-size:.8rem;line-height:1.45;color:var(--text-secondary)}
 .cr.is-locked .cr-media{opacity:.55}
+.cr.is-locked .cr-body b{color:var(--text-secondary)}
+.club-more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:var(--s4);padding:12px 14px;border:1px dashed var(--border-gold);border-radius:var(--r-md);background:rgba(201,166,106,.1);color:var(--brand-green-deep);font-size:.9rem;font-weight:700;line-height:1.5;text-align:center}
+.club-more svg{flex:0 0 auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.line-note{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:2px;padding:8px 10px;border-radius:var(--r-md);background:var(--bg-secondary)}
+.ln-title{font-size:.74rem;font-weight:700;color:var(--text-secondary)}
+.ln-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ln-chip{min-height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
+.ln-chip[aria-pressed="true"]{border-color:var(--brand-green);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--brand-green)}
+.ln-input{min-height:40px;font-size:16px}
+.cart-club[data-kind="alone"]{background:var(--bg-secondary);color:var(--text-secondary)}
 .cr.is-chosen{border-color:var(--brand-green);box-shadow:inset 0 0 0 2px var(--brand-green)}
 .cr-pick{margin-top:6px;padding:8px 10px;border:1px solid var(--brand-green);border-radius:999px;background:var(--surface);color:var(--brand-green);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
 .cr.is-chosen .cr-pick{background:var(--brand-green);color:#fff}
@@ -1374,7 +1384,7 @@ html.gift-sheet-open{overflow:hidden}
             <svg class="i pay-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="pay-menu" id="pay-menu" role="menu" hidden>
-            <button type="button" role="menuitemradio" aria-checked="false" data-pay="cash" onclick="setPayment('cash')">Cash on Pickup</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-pay="cash" onclick="setPayment('cash')">Cash at Counter — الدفع كاش عند الكاشير</button>
             <button type="button" role="menuitemradio" aria-checked="false" data-pay="instapay" onclick="setPayment('instapay')">InstaPay</button>
           </div>
         </div>
@@ -1418,7 +1428,7 @@ html.gift-sheet-open{overflow:hidden}
     <p class="ws-text" id="ws-text"></p>
     <p class="ws-ar" id="ws-ar" lang="ar" dir="rtl"></p>
     <ul class="ws-lines" id="ws-lines"></ul>
-    <p class="ws-total"><span>Total · cash on pickup</span><b id="ws-total"></b></p>
+    <p class="ws-total"><span>Total · cash at the counter · الدفع كاش عند الكاشير</span><b id="ws-total"></b></p>
     <p class="ws-club" id="ws-club" hidden></p>
     <button class="send-btn ws-notify" id="ws-notify" type="button" hidden>Notify me when ready</button>
     <p class="ws-note" id="ws-note" role="status" hidden></p>
@@ -1882,6 +1892,47 @@ function renderMenu() {
 }
 
 const cart = {};
+/* P45: a note for the barista per drink in the cart (product id → text). Kept for this visit
+   only (never saved on the device); sent with the order and printed on the receipt. */
+const lineNotes = {};
+const LINE_NOTE_MAX = 80;
+const QUICK_NOTES = [['Hot', 'سخن'], ['Iced', 'ساقع'], ['Second Milk', 'لبن تاني'], ['Less Sugar', 'سكر خفيف']];
+function takesLineNote(p) { return !!(WEB_ORDERS && p && p.category === 'The Coffee Bar'); }
+function lineNoteOf(id) { return (lineNotes[id] || '').replace(/\s+/g, ' ').trim(); }
+function noteParts(id) { return lineNoteOf(id).split(/\s*,\s*/).filter(Boolean); }
+function lineNoteHTML(p) {
+  const note = lineNoteOf(p.id);
+  const parts = noteParts(p.id);
+  const chip = (label, pressed, action) => '<button type="button" class="ln-chip" aria-pressed="' + pressed + '" onclick="' + action + '">' + label + '</button>';
+  return '<div class="line-note" data-line-note="' + esc(p.id) + '">'
+    + '<span class="ln-title">Notes for the barista · ملاحظات للباريستا</span>'
+    + '<div class="ln-chips" role="group" aria-label="Quick notes for ' + esc(p.name) + '">'
+    + chip('No special instructions · الطلب تمام', !note, "lineNoteClear('" + p.id + "')")
+    + QUICK_NOTES.map(q => chip(q[0] + ' · <span lang="ar">' + q[1] + '</span>', parts.includes(q[0]), "lineNoteToggle('" + p.id + "','" + q[0] + "')")).join('')
+    + '</div>'
+    + '<input class="text-input ln-input" type="text" maxlength="' + LINE_NOTE_MAX + '" dir="auto" autocomplete="off"'
+    + ' aria-label="Note for ' + esc(p.name) + '" placeholder="Anything else? · أي طلب تاني؟" value="' + esc(note) + '"'
+    + ' oninput="lineNoteInput(\'' + p.id + '\', this.value)" onchange="renderCart()">'
+    + '</div>';
+}
+function lineNoteInput(id, v) {
+  const t = String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, LINE_NOTE_MAX);
+  if (t.trim()) lineNotes[id] = t; else delete lineNotes[id];
+}
+function lineNoteClear(id) { delete lineNotes[id]; renderCart(); }
+function lineNoteToggle(id, word) {
+  let parts = noteParts(id);
+  if (parts.includes(word)) parts = parts.filter(x => x !== word);
+  else {
+    if (word === 'Hot') parts = parts.filter(x => x !== 'Iced');
+    if (word === 'Iced') parts = parts.filter(x => x !== 'Hot');
+    parts.push(word);
+  }
+  const next = parts.join(', ');
+  if (next.length > LINE_NOTE_MAX) { showToast('The note is at its limit (80 characters)'); return; }
+  if (next) lineNotes[id] = next; else delete lineNotes[id];
+  renderCart();
+}
 
 /* Subcategory tabs (categories with "subtabs"): only subcategories that have products get a tab. */
 function subtabsHTML(c, groups, list) {
@@ -1973,6 +2024,7 @@ function changeQty(id, delta) {
   const next = Math.max(0, current + delta);
   if (next === 0) {
     delete cart[id];
+    delete lineNotes[id];
   } else {
     cart[id] = next;
     if (delta > 0) {
@@ -2034,6 +2086,7 @@ function renderCart() {
           </div>
         </div>
         <div class="price">${qty * p.price} EGP</div>
+        ${takesLineNote(p) ? lineNoteHTML(p) : ''}
       `;
       container.appendChild(row);
     }
@@ -2145,7 +2198,7 @@ function setFulfillment(type) {
 /* Payment method — required before the WhatsApp confirmation. InstaPay
    reveals the existing InstaPay WhatsApp link; cash shows nothing extra. */
 let paymentMethod = null;
-const PAYMENT_LABELS = { cash: 'Cash on Pickup', instapay: 'InstaPay' };
+const PAYMENT_LABELS = { cash: 'Cash at Counter — الدفع كاش عند الكاشير', instapay: 'InstaPay' };
 function togglePayMenu(force) {
   const menu = document.getElementById('pay-menu');
   const open = typeof force === 'boolean' ? force : menu.hidden;
@@ -2250,6 +2303,8 @@ function orderSignature(chosen) { return JSON.stringify([chosen.map(p => [p.id, 
    Retrying re-opens the exact same message (same order number). */
 let checkoutBusy = false, lastWhatsAppOpen = 0, confirmTimer = 0;
 function setSendBusy(on) {
+  // Online ordering: the kiosk-order module owns the button (label, open hours, sending).
+  if (WEB_ORDERS && typeof window.webSyncSend === 'function') { window.webSyncSend(); return; }
   const b = document.getElementById('send-btn');
   b.disabled = on;
   b.classList.toggle('is-busy', on);
@@ -2411,6 +2466,7 @@ function sendOrder() {
    browser's card). The order's phone number is never the membership.
    The chosen gift is kept on this browser (CLUB_GIFT_KEY) until the order is sent. */
 const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>';
 const GIFT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v3H4zM5 13h14v8H5zM11 10h2v11h-2zM12 10c-2-4-6-5-6-2 0 1.5 2 2 6 2zm0 0c2-4 6-5 6-2 0 1.5-2 2-6 2z"/></svg>';
 const CLUB_KEY = 'marinette.club.member.v1';     // { token, member_no }: this browser's card only
 const CLUB_GIFT_KEY = 'marinette.club.gift.v1';  // { member_no, cycle, slot }: the gift chosen, not sent yet
@@ -2605,7 +2661,7 @@ function renderClub() {
     const can = choices.some(x => x.slot === g.slot);
     const isChosen = can && club.chosenGift === g.slot;
     const state = !member || !can ? '' : isChosen ? bi('Your gift ✓', 'هديتك ✓') : bi('Available for you', 'متاحة لك');
-    return '<li class="cr' + (can ? ' is-ready' : '') + (isChosen ? ' is-chosen' : '') + '" data-gift="' + g.slot + '">'
+    return '<li class="cr' + (can ? ' is-ready' : ' is-locked') + (isChosen ? ' is-chosen' : '') + '" data-gift="' + g.slot + '">'
       + '<div class="cr-media">' + (p ? mediaHTML(p, null, 'thumb') : '<div class="ph" aria-hidden="true"><span class="ph-mark">M</span></div>') + '</div>'
       + '<div class="cr-body"><b>' + esc(giftName(g)) + '</b>' + (giftNameAr(g) ? '<span class="cr-ar" lang="ar" dir="rtl">' + esc(giftNameAr(g)) + '</span>' : '')
       + (state ? '<span class="cr-state">' + state + '</span>' : '')
@@ -2624,12 +2680,15 @@ function renderClub() {
     + main
     + '<section class="club-section" aria-labelledby="club-rw"><h3 id="club-rw">Gifts · الهدايا</h3>'
     + '<p class="club-sub">' + bi('A curated selection · after ' + target + ' visits, exclusive choices open for you', 'مجموعة مختارة بعناية · بعد ' + arNum(target) + ' زيارات بتتفتحلك اختيارات حصرية') + '</p>'
-    + '<ul class="club-rewards">' + list + '</ul></section>'
+    + '<ul class="club-rewards">' + list + '</ul>'
+    + (gifts.length && gifts.some(g => !choices.some(x => x.slot === g.slot))
+      ? '<p class="club-more" id="club-more">' + LOCK_SVG + bi('More gifts are waiting for you… the more you buy, the more you earn.', 'هدايا أكثر في انتظارك… كل ما تشتري أكثر، تكسب أكثر.') + '</p>' : '')
+    + '</section>'
     + hist
     + '<section class="club-section" aria-labelledby="club-how"><h3 id="club-how">How it works · إزاي بتشتغل</h3><ol class="club-how">'
     + '<li>' + bi('Join for free — this browser remembers your card. No SMS and no phone number needed.', 'اشترك مجاناً — المتصفح ده بيفتكر كارتك. من غير SMS ومن غير رقم موبايل.') + '</li>'
     + '<li>' + bi('Each paid and collected online order with an eligible item is one visit — one per day.', 'كل طلب أونلاين مدفوع ومستلم فيه صنف محسوب = زيارة — زيارة واحدة في اليوم.') + '</li>'
-    + '<li>' + bi('Soft drinks (including water and energy drinks) don\'t count; barista drinks always do. A free gift never counts as a visit.', 'المشروبات الغازية كلها (ومعاها المياه ومشروبات الطاقة) مش محسوبة، ومشروبات الباريستا محسوبة دايمًا. الهدية المجانية ما بتتحسبش زيارة.') + '</li>'
+    + '<li>' + bi('Barista drinks, bakery and desserts always count. Soft drinks count with your order too — on their own, a larger order is needed. A free gift never counts as a visit.', 'مشروبات الباريستا والمخبوزات والحلويات محسوبة دايمًا. والمشروبات الغازية محسوبة مع طلبك كمان — ولوحدها محتاجة طلب أكبر. الهدية المجانية ما بتتحسبش زيارة.') + '</li>'
     + '<li>' + bi('After ' + target + ' visits your cycle is complete: exclusive choices open for you. Your gift comes free with your next paid order, and a new cycle begins.', 'بعد ' + arNum(target) + ' زيارات تكتمل دورتك وتتفتحلك اختيارات حصرية. هديتك بتيجي مجاناً مع طلبك المدفوع الجاي، وتبدأ دورة جديدة.') + '</li>'
     + '<li>' + bi('New phone? Use your private recovery code to move your card.', 'موبايل جديد؟ استخدم كود الاسترجاع الخاص بيك عشان تنقل كارتك.') + '</li></ol></section>';
 }
@@ -2645,14 +2704,17 @@ function renderCartClub() {
   if (!items.length && !(member && choices.length)) { box.hidden = true; box.innerHTML = ''; return; }
   const target = st.target || club.target || 5;
   const elig = items.some(p => p.webClub);
+  // P45: only soft drinks: a visit only from a minimum order (the server decides; no amount shown).
+  const aloneOnly = elig && items.filter(p => p.webClub).every(p => p.webAlone);
   let kind, html = '';
   if (!member) {
     kind = 'guest';
-    html = STAR_SVG + bi('<b>Marinette Club:</b> ' + (elig ? 'this order could earn a visit toward your rewards.' : 'soft drinks (including water and energy drinks) don\'t earn visits.') + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.',
-      '<b>Marinette Club:</b> ' + (elig ? 'الطلب ده ممكن يكسبك زيارة لمكافآتك.' : 'المشروبات الغازية (ومعاها المياه ومشروبات الطاقة) ما بتكسبش زيارات.') + ' <a href="#club" onclick="toggleCart(false)">انضم للنادي مجانًا</a> — أو كمّل كضيف.');
+    html = STAR_SVG + bi('<b>Marinette Club:</b> ' + (elig ? 'this order could earn a visit toward your rewards.' : 'the items in this order don\'t earn visits.') + ' <a href="#club" onclick="toggleCart(false)">Join free</a> — or continue as a guest.',
+      '<b>Marinette Club:</b> ' + (elig ? 'الطلب ده ممكن يكسبك زيارة لمكافآتك.' : 'الأصناف اللي في الطلب ده ما بتكسبش زيارات.') + ' <a href="#club" onclick="toggleCart(false)">انضم للنادي مجانًا</a> — أو كمّل كضيف.');
   } else if (items.length) {
     const u = st.unlocked;
-    if (!elig) { kind = 'excluded'; html = STAR_SVG + bi('Only soft drinks (water and energy drinks included): this order earns <b>no visit</b>.', 'مشروبات غازية بس (ومعاها المياه ومشروبات الطاقة): الطلب ده <b>مش هيكسب زيارة</b>.'); }
+    if (!elig) { kind = 'excluded'; html = STAR_SVG + bi('The items in this order earn <b>no visit</b>.', 'الأصناف اللي في الطلب ده <b>مش هتكسب زيارة</b>.'); }
+    else if (aloneOnly && !(st.visited_today || st.pending_today)) { kind = 'alone'; html = STAR_SVG + bi('Soft drinks on their own earn a visit from a larger order — add a drink from the coffee bar or a bakery item and it counts.', 'المشروبات الغازية لوحدها بتكسب زيارة من طلب أكبر — ضيف مشروب من الباريستا أو صنف مخبوزات وهتتحسب.'); }
     else if (st.visited_today || st.pending_today) { kind = 'sameday'; html = STAR_SVG + bi('Today\'s visit is already counted (one visit per day) — thank you for coming back.', 'زيارة النهارده محسوبة خلاص (زيارة واحدة في اليوم) — منوّرنا تاني.'); }
     else { kind = 'visit'; const n = u ? Math.min((st.cycle ? st.cycle.visits : 0) + 1, target) : Math.min((st.cycle ? st.cycle.visits : 0) + 1, target);
       html = STAR_SVG + bi('Earns a visit (<b>' + n + ' of ' + target + '</b>' + (u ? ', next cycle' : '') + ').', 'بيكسبك زيارة (<b>' + arNum(n) + ' من ' + arNum(target) + '</b>' + (u ? '، الدورة الجاية' : '') + ').'); }
@@ -3020,6 +3082,7 @@ function syncCartUI() {
     info.classList.add('cart-info');
     if (price) { price.textContent = price.textContent.replace(/^(\d+)\s*EGP$/, 'EGP $1'); info.appendChild(price); }
     if (ctrl) row.appendChild(ctrl);
+    const ln = row.querySelector('.line-note'); if (ln) row.appendChild(ln);   // P45: the barista note under the whole row
     row.insertAdjacentHTML('afterbegin', `<div class="cart-thumb">${mediaHTML(p, null, 'thumb')}</div>`);
   });
   const tot = document.getElementById('cart-total');
@@ -3258,7 +3321,7 @@ if (!WEB_ORDERS && MENU_FEED) {
     received: ['Order received — awaiting cashier confirmation', 'طلبك وصل وبانتظار تأكيد الكاشير'],
     // ready: built with the pickup number (readyCopy below).
     accepted: ['Confirmed — your order is being prepared', 'تم تأكيد طلبك وجاري تحضيره'],
-    ready: ['Ready for pickup at the kiosk — pay cash on pickup', 'طلبك جاهز للاستلام من الكشك — الدفع كاش عند الاستلام'],
+    ready: ['Ready for pickup at the kiosk — pay cash at the counter', 'طلبك جاهز للاستلام من الكشك — الدفع كاش عند الكاشير'],
     collected: ['Collected — thank you!', 'تم الاستلام، شكرًا لك'],
     rejected: ['The kiosk could not accept this order', 'تعذّر قبول الطلب من الكشك'],
     expired: ['Not confirmed in time — please order again', 'لم يتم تأكيد الطلب في الوقت المحدد'],
@@ -3323,6 +3386,7 @@ if (!WEB_ORDERS && MENU_FEED) {
         p.webState = i ? i.state || (i.orderable ? 'orderable' : 'kiosk_only') : 'kiosk_only';
         p.webClub = !!(i && i.club_eligible);   // P41e: counts toward a Marinette Club visit
         p.webPoints = i && i.club_eligible ? Number(i.club_points) || 0 : 0;   // P41f: points per unit
+        p.webAlone = !!(i && i.club_alone);   // P45: on its own, counts only from a minimum order (amount not published)
         // The POS price whenever the POS knows the item (also while it is sold out).
         if (i && i.price !== null && i.price !== undefined) p.price = Number(i.price);
       });
@@ -3386,7 +3450,7 @@ if (!WEB_ORDERS && MENU_FEED) {
     const b = document.getElementById('send-btn');
     const label = document.getElementById('send-label');
     b.disabled = sending || !open || !menuLoaded || priceAckNeeded;
-    label.textContent = sending ? 'Sending your order…' : 'Send order to the kiosk · cash on pickup';
+    label.textContent = sending ? 'Sending your order…' : 'Send order to the kiosk · cash at the counter';
   }
 
   /* Cash on pickup only in this phase. */
@@ -3410,7 +3474,12 @@ if (!WEB_ORDERS && MENU_FEED) {
     setFieldError('customer-name', name.length >= 2 ? '' : 'Please enter your name.');
     setFieldError('customer-phone', phone ? '' : 'Please enter a valid Egyptian mobile number, e.g. 010 1234 5678.');
     if (name.length < 2 || !phone) return;
-    const items = chosen.map(p => ({ slug: p.id, quantity: cart[p.id] }));
+    // P45: each drink's note for the barista (none = "No special instructions").
+    const items = chosen.map(p => {
+      const it = { slug: p.id, quantity: cart[p.id] };
+      if (takesLineNote(p) && lineNoteOf(p.id)) it.note = lineNoteOf(p.id).slice(0, LINE_NOTE_MAX);
+      return it;
+    });
     const expected = chosen.reduce((s, p) => s + p.price * cart[p.id], 0);
     // One id per cart + details: every retry (lost answer, reload) resends the same id.
     const sig = cartSig(items, name, phone, note);
@@ -3419,7 +3488,8 @@ if (!WEB_ORDERS && MENU_FEED) {
     sending = true; syncSend();
     document.getElementById('web-review').hidden = true;
     try {
-      const order = { name, phone, note, items, expected_total: expected.toFixed(2) };
+      // Cash at the counter only: nothing is paid online; the cashier collects and confirms.
+      const order = { name, phone, note, items, payment: 'cash', expected_total: expected.toFixed(2) };
       // P41e: the Club card is this browser's member token (never the phone); the gift, if chosen.
       if (clubToken()) order.member_token = clubToken();
       if (clubChosen()) order.club_gift = { slot: club.chosenGift };
@@ -3431,6 +3501,7 @@ if (!WEB_ORDERS && MENU_FEED) {
         setActive({ id: r.order_id, token: r.token, number: r.order_number, label: r.pickup_label, at: Date.now() });
         writeJson(PENDING_KEY, null);
         Object.keys(cart).forEach(k => delete cart[k]);
+        Object.keys(lineNotes).forEach(k => delete lineNotes[k]);
         hideCartNotice();
         document.getElementById('customer-note').value = '';
         renderCart();
@@ -3484,6 +3555,8 @@ if (!WEB_ORDERS && MENU_FEED) {
       case 'club_unknown_member': clubForget(); club.status = { member: false }; writeJson(PENDING_KEY, null); renderCart(); rv.textContent = 'Your Marinette Club card is no longer on this browser (it was moved to another device). Tap Send to order as a guest, or open Club to recover it.'; return;
       case 'gift_unavailable': club.chosenGift = null; clubStoreGift(); writeJson(PENDING_KEY, null); if (r.card) club.status = r.card; renderCart(); refreshClub();
         rv.textContent = r.reason === 'not_unlocked' || r.reason === 'min_points' ? 'That gift is not among your choices this cycle. Please choose another gift.' : r.reason === 'no_unlocked_cycle' ? 'Your gift was already used on another order. Tap Send to order without it.' : 'That gift is not available right now. Please choose another gift.'; return;
+      case 'invalid_line_note': rv.textContent = 'A drink note is too long or has unsupported characters (up to 80 characters). Please shorten it and tap Send again.'; return;
+      case 'payment_unsupported': rv.textContent = 'Online orders are paid in cash at the counter only. Please tap Send again.'; return;
       case 'too_many_open_orders': rv.textContent = 'You already have two open orders. Please collect them first or ask at the kiosk.'; return;
       case 'rate_limited': rv.textContent = 'Too many attempts. Please wait a little or order at the kiosk.'; return;
       case 'conflict': writeJson(PENDING_KEY, null); rv.textContent = 'Your order changed while it was being sent. Please tap Send again.'; return;
@@ -3494,6 +3567,11 @@ if (!WEB_ORDERS && MENU_FEED) {
   /* Risk-based Turnstile: only when the server asks for it. */
   function showChallenge(orderId) {
     const box = document.getElementById('web-turnstile');
+    if (!WEB_ORDERS.turnstileSiteKey || !WEB_ORDERS.challengeUrl) {
+      // The extra check is not set up yet: this order cannot be sent online right now.
+      document.getElementById('web-review').textContent = 'We could not send this order online right now. Please order at the kiosk — the cashier will help you. · مش قادرين نبعت الطلب أونلاين دلوقتي، اطلب من الكشك والكاشير هيساعدك.';
+      return;
+    }
     box.hidden = false; box.innerHTML = '';
     const render = () => window.turnstile.render(box, {
       sitekey: WEB_ORDERS.turnstileSiteKey,
@@ -3655,6 +3733,7 @@ if (!WEB_ORDERS && MENU_FEED) {
   window.webStatusHide = () => { document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = false; };
   window.webStatusClose = () => { writeJson(ACTIVE_KEY, null); clearTimeout(statusTimer); document.getElementById('web-status').hidden = true; document.getElementById('ws-pill').hidden = true; };
   window.webSubmit = webSubmit;
+  window.webSyncSend = syncSend;
 
   const refreshClub = initClub(rpc);
 
