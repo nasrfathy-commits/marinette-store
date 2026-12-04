@@ -1843,7 +1843,11 @@ function categoryHTML(c, idx) {
     : '';
   const list = ps => `<div class="plist">${ps.map((p, i) => productCardHTML(p, { variant: 'row', idPrefix: 'qty-', index: i })).join('')}</div>`;
   // Categories with "subheads" show each subcategory under its own heading, in the subcategories order.
-  const groups = (c.subheads || c.subtabs) ? c.subcategories.map(s => [s, items.filter(p => p.subcategory === s)]).filter(g => g[1].length) : null;
+  const groups = (c.subheads || c.subtabs)
+    ? c.subcategories.map(s => [s, items.filter(p => p.subcategory === s)])
+        .concat([['More', items.filter(p => !c.subcategories.includes(p.subcategory))]])
+        .filter(g => g[1].length)
+    : null;
   const body = !items.length ? '<div class="soon"><b>Coming Soon</b></div>'
     : c.subtabs ? subtabsHTML(c, groups, list)
     : groups ? groups.map(([s, ps]) => `
@@ -1903,6 +1907,36 @@ function renderMenu() {
   document.getElementById('sheet-links').innerHTML = bestLink.concat(visibleCategories).map(c => `<a href="#${c.id}">${iconSVG(c.id)}${esc(c.label)}</a>`).join('');
   observeReveals();
 }
+
+/* P47 · Products the manager added from the POS («إضافة للموقع»): the POS menu (web_menu) sends
+   their name, website category and order; the page draws them with its own photo placeholder.
+   The last ones seen are kept on this device, so a saved cart keeps them before the menu answers. */
+const POS_CARDS_KEY = 'marinette.poscards.v1';
+function addPosCards(items) {
+  const seen = new Set();
+  (items || []).filter(i => i && i.card && typeof i.slug === 'string').sort((a, b) => (a.card.sort_order || 0) - (b.card.sort_order || 0)).forEach(i => {
+    const cat = categories.find(c => c.id === i.card.category_key);
+    if (!cat) return;
+    seen.add(i.slug);
+    let p = products.find(x => x.id === i.slug);
+    if (p && !p.fromPos) return;   // the page's own card always wins
+    if (!p) {
+      p = { id: i.slug, name: String(i.card.name || i.slug), price: null, category: cat.category, subcategory: null,
+            description: '', descriptionAr: '', image: null, featured: null, meta: null, fromPos: true };
+      products.push(p);
+    }
+    p.name = String(i.card.name || p.name);
+    p.category = cat.category;
+    if (i.price !== null && i.price !== undefined) p.price = Number(i.price);
+  });
+  return seen;
+}
+function readPosCards() { try { return JSON.parse(localStorage.getItem(POS_CARDS_KEY) || '[]'); } catch (e) { return []; } }
+function savePosCards(items) {
+  const keep = (items || []).filter(i => i && i.card).map(i => ({ slug: i.slug, price: i.price, card: i.card }));
+  try { if (keep.length) localStorage.setItem(POS_CARDS_KEY, JSON.stringify(keep)); else localStorage.removeItem(POS_CARDS_KEY); } catch (e) {}
+}
+addPosCards(readPosCards());
 
 const cart = {};
 /* P45: a note for the barista per drink in the cart (product id → text). Kept for this visit
@@ -2812,11 +2846,15 @@ if (!WEB_ORDERS && MENU_FEED) {
       club.gifts = (m.club && m.club.gifts) || [];
       if (m.club && m.club.target) club.target = m.club.target;
       if (clubIsOpen()) renderClub();
-      const sig = JSON.stringify((m.items || []).map(i => [i.slug, i.price, i.visible, i.club_eligible, i.club_points]));
+      const sig = JSON.stringify((m.items || []).map(i => [i.slug, i.price, i.visible, i.club_eligible, i.club_points, i.card || null]));
       if (sig === feedSig) return;
       feedSig = sig;
       const bySlug = {};
       (m.items || []).forEach(i => { bySlug[i.slug] = i; });
+      // P47: cards added from the POS (and none that was taken back stays listed).
+      const posCards = addPosCards(m.items || []);
+      products.forEach(p => { if (p.fromPos && !posCards.has(p.id)) bySlug[p.id] = bySlug[p.id] || { slug: p.id, visible: false, state: 'hidden' }; });
+      savePosCards(m.items || []);
       products.forEach(p => {
         const i = bySlug[p.id];
         if (!i) return;
@@ -3406,6 +3444,10 @@ if (!WEB_ORDERS && MENU_FEED) {
       const m = await rpc('web_menu', {});
       const bySlug = {};
       (m.items || []).forEach(i => { bySlug[i.slug] = i; });
+      // P47: cards added from the POS (and none that was taken back stays listed).
+      const posCards = addPosCards(m.items || []);
+      products.forEach(p => { if (p.fromPos && !posCards.has(p.id)) bySlug[p.id] = bySlug[p.id] || { slug: p.id, visible: false, state: 'hidden' }; });
+      savePosCards(m.items || []);
       const sig = JSON.stringify(m.items || []);
       // Prices of what is in the cart before this refresh (to tell the customer what changed).
       const before = webMenuReady ? Object.keys(cart).reduce((o, id) => { const p = products.find(x => x.id === id); if (p) o[id] = p.price; return o; }, {}) : null;
