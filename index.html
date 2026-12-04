@@ -16,10 +16,12 @@ gtag('js', new Date());
 gtag('config', 'G-2PDLXGQN6C');
 </script>
 
-<!-- POS server, read-only for this page: the browse-only menu feed and Marinette Club (registration and card).
-     Publishable key (public by design; the server allows only the website functions). Ordering stays off:
-     it needs window.MARINETTE_WEB_ORDERS, which this page does not set. -->
-<script>window.MARINETTE_MENU_FEED = { url: 'https://sdibbgfdldmhsedjqfrk.supabase.co', key: 'sb_publishable_fGbbKXvX2oBlkiOutL63fA_WhLRQRxB' };</script>
+<!-- POS server: the menu (POS prices), Marinette Club and website orders (P45: cash at the counter only).
+     Publishable key (public by design; the server allows only the website functions). Orders open only
+     when the POS allows them: 08:00-16:00 Cairo, an open kiosk shift and the kiosk online.
+     No Turnstile keys yet: a risk check asks the customer to order at the kiosk. -->
+<script>window.MARINETTE_MENU_FEED = { url: 'https://sdibbgfdldmhsedjqfrk.supabase.co', key: 'sb_publishable_fGbbKXvX2oBlkiOutL63fA_WhLRQRxB' };
+window.MARINETTE_WEB_ORDERS = { url: window.MARINETTE_MENU_FEED.url, key: window.MARINETTE_MENU_FEED.key };</script>
 <script>
 /* ===== MENU-ONLY MODE (temporary: online ordering paused) =====
    true  = browse-only digital menu: no cart, checkout or WhatsApp ordering; the
