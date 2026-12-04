@@ -24,7 +24,8 @@ addEventListener('load', function () {
 });
 </script>
 
-<!-- POS server: the menu (POS prices), Marinette Club and website orders (P45: cash at the counter only).
+<!-- POS server: the menu (POS prices), Marinette Club and website orders (P46: Cash at Counter or InstaPay;
+     nothing is paid online: an InstaPay order is paid when the cashier confirms the transfer).
      Publishable key (public by design; the server allows only the website functions). Orders open only
      when the POS allows them: 08:00-16:00 Cairo, an open kiosk shift and the kiosk online.
      No Turnstile keys yet: a risk check asks the customer to order at the kiosk. -->
@@ -1065,7 +1066,9 @@ html.gift-sheet-open{overflow:hidden}
 .ws-ar{margin-top:2px;color:var(--ink-2)}
 .ws-lines{margin:14px 0 6px;padding:0;list-style:none;font-size:.88rem}
 .ws-lines li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)}
-.ws-total{display:flex;justify-content:space-between;margin:8px 0 16px;font-size:.95rem}
+.ws-total{display:flex;justify-content:space-between;gap:12px;margin:8px 0 16px;font-size:.95rem}
+.web-instapay-note{margin:6px 0 0;padding:10px 12px;border:1px dashed var(--border-gold);border-radius:var(--r-md);background:rgba(201,166,106,.1);color:var(--text-primary);font-size:.82rem;line-height:1.5}
+.web-instapay-note span{display:block;margin-top:4px}
 .ws-offline{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-md);background:var(--bg-sunken);font-size:.84rem}
 .ws-whatsapp{display:flex;margin:0 0 10px;text-decoration:none}
 .ws-new,.ws-hide{display:block;margin:6px auto 0}
@@ -1438,7 +1441,7 @@ html.gift-sheet-open{overflow:hidden}
     <p class="ws-text" id="ws-text"></p>
     <p class="ws-ar" id="ws-ar" lang="ar" dir="rtl"></p>
     <ul class="ws-lines" id="ws-lines"></ul>
-    <p class="ws-total"><span>Total · cash at the counter · الدفع كاش عند الكاشير</span><b id="ws-total"></b></p>
+    <p class="ws-total"><span id="ws-pay">Total · cash at the counter · الدفع كاش عند الكاشير</span><b id="ws-total"></b></p>
     <p class="ws-club" id="ws-club" hidden></p>
     <button class="send-btn ws-notify" id="ws-notify" type="button" hidden>Notify me when ready</button>
     <p class="ws-note" id="ws-note" role="status" hidden></p>
@@ -2225,6 +2228,7 @@ function setPayment(method) {
   select.classList.remove('is-invalid');
   document.getElementById('pay-error').hidden = true;
   document.getElementById('pay-instapay').hidden = method !== 'instapay';
+  if (typeof window.webPaymentChanged === 'function') window.webPaymentChanged();
   togglePayMenu(false);
   document.getElementById('pay-trigger').focus();
 }
@@ -3347,7 +3351,7 @@ if (!WEB_ORDERS && MENU_FEED) {
     received: ['Order received — awaiting cashier confirmation', 'طلبك وصل وبانتظار تأكيد الكاشير'],
     // ready: built with the pickup number (readyCopy below).
     accepted: ['Confirmed — your order is being prepared', 'تم تأكيد طلبك وجاري تحضيره'],
-    ready: ['Ready for pickup at the kiosk — pay cash at the counter', 'طلبك جاهز للاستلام من الكشك — الدفع كاش عند الكاشير'],
+    ready: ['Ready for pickup at the kiosk', 'طلبك جاهز للاستلام من الكشك'],
     collected: ['Collected — thank you!', 'تم الاستلام، شكرًا لك'],
     rejected: ['The kiosk could not accept this order', 'تعذّر قبول الطلب من الكشك'],
     expired: ['Not confirmed in time — please order again', 'لم يتم تأكيد الطلب في الوقت المحدد'],
@@ -3476,19 +3480,31 @@ if (!WEB_ORDERS && MENU_FEED) {
     const b = document.getElementById('send-btn');
     const label = document.getElementById('send-label');
     b.disabled = sending || !open || !menuLoaded || priceAckNeeded;
-    label.textContent = sending ? 'Sending your order…' : 'Send order to the kiosk · cash at the counter';
+    label.textContent = sending ? 'Sending your order…'
+      : paymentMethod === 'instapay' ? 'Send order to the kiosk · pay by InstaPay' : 'Send order to the kiosk · cash at the counter';
+    const n = document.getElementById('web-instapay-note');
+    if (n) n.hidden = paymentMethod !== 'instapay';
   }
 
-  /* Cash on pickup only in this phase. */
+  /* P46: two checkout methods, Cash at Counter (default) and InstaPay (the existing InstaPay
+     WhatsApp link, unchanged). Nothing is paid online: an InstaPay order stays unpaid until the
+     cashier confirms the transfer. */
   function cashOnly() {
     const insta = document.querySelector('#pay-menu [data-pay="instapay"]');
-    if (insta) insta.hidden = true;
+    if (insta) insta.hidden = false;
     if (typeof setPayment === 'function') { try { setPayment('cash'); } catch (e) {} }
     const trig = document.getElementById('pay-trigger');
     if (trig) trig.focus && document.activeElement === trig && trig.blur();
+    const box = document.getElementById('pay-instapay');
+    if (box && !document.getElementById('web-instapay-note')) {
+      box.insertAdjacentHTML('afterend', '<p class="web-instapay-note" id="web-instapay-note" hidden>'
+        + 'Pay by InstaPay using the link above. Your order stays <b>unpaid until the cashier confirms your transfer</b>.'
+        + '<span lang="ar" dir="rtl">ادفع بإنستاباي من اللينك اللي فوق. طلبك هيفضل <b>غير مدفوع لحد ما الكاشير يأكد وصول التحويل</b>.</span></p>');
+    }
   }
+  window.webPaymentChanged = () => syncSend();
 
-  function cartSig(items, name, phone, note) { return JSON.stringify([items, name, phone, note, clubToken(), clubChosen() ? club.chosenGift : null]); }
+  function cartSig(items, name, phone, note) { return JSON.stringify([items, name, phone, note, paymentMethod, clubToken(), clubChosen() ? club.chosenGift : null]); }
 
   async function webSubmit() {
     if (sending) return;
@@ -3514,8 +3530,8 @@ if (!WEB_ORDERS && MENU_FEED) {
     sending = true; syncSend();
     document.getElementById('web-review').hidden = true;
     try {
-      // Cash at the counter only: nothing is paid online; the cashier collects and confirms.
-      const order = { name, phone, note, items, payment: 'cash', expected_total: expected.toFixed(2) };
+      // Cash at Counter or InstaPay: nothing is paid online; the cashier collects and confirms.
+      const order = { name, phone, note, items, payment: paymentMethod === 'instapay' ? 'instapay' : 'cash', expected_total: expected.toFixed(2) };
       // P41e: the Club card is this browser's member token (never the phone); the gift, if chosen.
       if (clubToken()) order.member_token = clubToken();
       if (clubChosen()) order.club_gift = { slot: club.chosenGift };
@@ -3582,7 +3598,7 @@ if (!WEB_ORDERS && MENU_FEED) {
       case 'gift_unavailable': club.chosenGift = null; clubStoreGift(); writeJson(PENDING_KEY, null); if (r.card) club.status = r.card; renderCart(); refreshClub();
         rv.textContent = r.reason === 'not_unlocked' || r.reason === 'min_points' ? 'That gift is not among your choices this cycle. Please choose another gift.' : r.reason === 'no_unlocked_cycle' ? 'Your gift was already used on another order. Tap Send to order without it.' : 'That gift is not available right now. Please choose another gift.'; return;
       case 'invalid_line_note': rv.textContent = 'A drink note is too long or has unsupported characters (up to 80 characters). Please shorten it and tap Send again.'; return;
-      case 'payment_unsupported': rv.textContent = 'Online orders are paid in cash at the counter only. Please tap Send again.'; return;
+      case 'payment_unsupported': rv.textContent = 'Please choose Cash at Counter or InstaPay, then tap Send again.'; return;
       case 'too_many_open_orders': rv.textContent = 'You already have two open orders. Please collect them first or ask at the kiosk.'; return;
       case 'rate_limited': rv.textContent = 'Too many attempts. Please wait a little or order at the kiosk.'; return;
       case 'conflict': writeJson(PENDING_KEY, null); rv.textContent = 'Your order changed while it was being sent. Please tap Send again.'; return;
@@ -3654,6 +3670,9 @@ if (!WEB_ORDERS && MENU_FEED) {
         + (hasGift ? bi('Your gift is free — you pay only for the other items.', 'هديتك مجاناً — بتدفع تمن باقي الأصناف بس.') : '');
     }
     document.getElementById('ws-total').textContent = o.total + ' EGP';
+    document.getElementById('ws-pay').textContent = o.payment_method === 'instapay'
+      ? (o.status === 'collected' ? 'Total · paid by InstaPay · مدفوع بإنستاباي' : 'Total · InstaPay — unpaid until the cashier confirms your transfer · غير مدفوع لحد تأكيد التحويل')
+      : (o.status === 'collected' ? 'Total · paid at the counter · اتدفع عند الكاشير' : 'Total · cash at the counter · الدفع كاش عند الكاشير');
     // After 10 minutes without confirmation (or if the kiosk could not accept it): a status enquiry, same number.
     const ask = (o.status === 'received' && o.waited_seconds >= 600) || o.status === 'rejected' || o.status === 'expired';
     const wa = document.getElementById('ws-whatsapp');
