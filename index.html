@@ -7,13 +7,21 @@
 <title>Marinette — French Bakery</title>
 <meta name="description" content="Marinette French Bakery digital menu — browse our bakery, pâtisserie, sandwiches, desserts and drinks with prices." />
 
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2PDLXGQN6C"></script>
+<!-- Google Analytics: same tag and events, but its 180 KB script is fetched after the page has
+     loaded, so it never competes with the menu on a slow connection (events queue until then). -->
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-2PDLXGQN6C');
+addEventListener('load', function () {
+  setTimeout(function () {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-2PDLXGQN6C';
+    document.head.appendChild(s);
+  }, 1200);
+});
 </script>
 
 <!-- POS server: the menu (POS prices), Marinette Club and website orders (P45: cash at the counter only).
@@ -1566,9 +1574,9 @@ const products = [
   {"id":"tuna","name":"Tuna","price":115,"category":"Sandwiches","subcategory":"Sandwiches","description":"A tuna sandwich.","descriptionAr":"ساندويتش تونة.","image":"images/products/tuna.webp","featured":null,"meta":null},
   {"id":"brown-toast-cold-roast-beef","name":"Brown Toast Cold Roast Beef","price":110,"category":"Sandwiches","subcategory":"Sandwiches","description":"Cold roast beef on brown toast.","descriptionAr":"روست بيف بارد على توست أسمر.","image":"images/products/brown-toast-cold-roast-beef.webp","detailImage":"images/products/brown-toast-cold-roast-beef-open.webp","featured":null,"meta":null},
   {"id":"brown-toast-cold-turkey","name":"Brown Toast Cold Turkey","price":110,"category":"Sandwiches","subcategory":"Sandwiches","description":"Cold turkey on brown toast.","descriptionAr":"تركي بارد على توست أسمر.","image":"images/products/brown-toast-cold-turkey.webp","detailImage":"images/products/brown-toast-cold-turkey-open.webp","featured":null,"meta":null},
-  {"id":"sambousek-grilled-chicken-mix","name":"Sambousek & Grilled Chicken Mix","nameAr":"ميكس سمبوسك وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini sambousek served with grilled chicken in a takeaway meal box.","descriptionAr":"سمبوسك صغير مع فراخ مشوية في علبة وجبة تيك أواي.","image":"images/products/egyptian-meals/sambousek-grilled-chicken.png","featured":null,"meta":null},
-  {"id":"hawawshi-grilled-chicken-mix","name":"Hawawshi & Grilled Chicken Mix","nameAr":"ميكس حواوشي وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini Egyptian hawawshi served with grilled chicken in a takeaway meal box.","descriptionAr":"حواوشي مصري صغير مع فراخ مشوية في علبة وجبة تيك أواي.","image":"images/products/egyptian-meals/hawawshi-grilled-chicken.png","featured":null,"meta":null},
-  {"id":"roqaq-sambousek-mix","name":"Roqaq & Sambousek Mix","nameAr":"ميكس رقاق وسمبوسك","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Rolled Egyptian roqaq served with mini sambousek in a takeaway meal box.","descriptionAr":"رقاق مصري ملفوف مع سمبوسك صغير في علبة وجبة تيك أواي.","image":"images/products/egyptian-meals/roqaq-sambousek.png","featured":null,"meta":null},
+  {"id":"sambousek-grilled-chicken-mix","name":"Sambousek & Grilled Chicken Mix","nameAr":"ميكس سمبوسك وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini sambousek served with grilled chicken in a takeaway meal box.","descriptionAr":"سمبوسك صغير مع فراخ مشوية في علبة وجبة تيك أواي.","image":"images/products/sambousek-grilled-chicken.webp","featured":null,"meta":null},
+  {"id":"hawawshi-grilled-chicken-mix","name":"Hawawshi & Grilled Chicken Mix","nameAr":"ميكس حواوشي وفراخ مشوية","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Mini Egyptian hawawshi served with grilled chicken in a takeaway meal box.","descriptionAr":"حواوشي مصري صغير مع فراخ مشوية في علبة وجبة تيك أواي.","image":"images/products/hawawshi-grilled-chicken.webp","featured":null,"meta":null},
+  {"id":"roqaq-sambousek-mix","name":"Roqaq & Sambousek Mix","nameAr":"ميكس رقاق وسمبوسك","price":185,"category":"Egyptian Meals","subcategory":"Egyptian Meals","description":"Rolled Egyptian roqaq served with mini sambousek in a takeaway meal box.","descriptionAr":"رقاق مصري ملفوف مع سمبوسك صغير في علبة وجبة تيك أواي.","image":"images/products/roqaq-sambousek.webp","featured":null,"meta":null},
   {"id":"creme-brulee","name":"Crème Brûlée","price":95,"category":"Pâtisserie","subcategory":null,"description":"Classic crème brûlée with its signature caramelized top.","descriptionAr":"كريم بروليه كلاسيك بسطحه المكرمل المميز.","image":"images/products/creme-brulee.webp","featured":null,"meta":null},
   {"id":"plain-om-ali","name":"Plain Om Ali","price":55,"category":"Rice & Om Ali","subcategory":"Tajin","description":"The classic Egyptian Om Ali.","descriptionAr":"أم علي المصرية الكلاسيك.","image":"images/products/plain-om-ali.webp","featured":null,"meta":null},
   {"id":"mixed-nuts-om-ali","name":"Mixed Nuts Om Ali","price":60,"category":"Rice & Om Ali","subcategory":"Tajin","description":"Egyptian Om Ali with mixed nuts.","descriptionAr":"أم علي بالمكسرات المشكلة.","image":"images/products/mixed-nuts-om-ali.webp","featured":null,"meta":null},
@@ -1746,11 +1754,11 @@ function categoryLabel(key) {
 
 /* Product image. product.image === null -> premium placeholder.
    Adding a real photo later only means setting product.image (a URL).
-   Photos in images/products/ also have 240/480/800px copies in w240/, w480/, w800/
-   (made by tools/make-image-sizes.js); the browser picks the smallest copy that is
+   Photos in images/products/ also have 240/320/480/800px copies in w240/, w320/, w480/, w800/
+   (made by tools/make-image-sizes.py); the browser picks the smallest copy that is
    sharp for the slot (IMG_SIZES) and the screen density. If a copy is missing, the
    onerror fallback drops srcset and the full-size original loads instead. */
-const IMG_WIDTHS = [240, 480, 800];
+const IMG_WIDTHS = [240, 320, 480, 800];   // w320: phone tiles (150px at ~2x) without the 480 copy
 const IMG_SIZES = {
   row: '104px',                                  // menu list + search rows
   tile: '(min-width:768px) 220px, 150px',        // Best Sellers tiles
@@ -2854,7 +2862,15 @@ if (MENU_ONLY_MODE) document.querySelectorAll('.hero-cta .btn-primary').forEach(
   if (current < 0) current = 0;
   let timer = null;
 
+  // Slides 2–3: their photos are switched on (CSS class) once the page has loaded, or at once
+  // when the customer moves the carousel. Auto-rotation starts only after that, so a slow
+  // connection never shows an empty slide and never fetches them before the menu.
+  let restLoaded = false;
+  const loadRestOfSlides = () => { if (!restLoaded) { restLoaded = true; wrap.classList.add('is-rest-loaded'); } };
+  let autoReady = false;
+
   function goTo(i) {
+    loadRestOfSlides();
     const next = (i + slides.length) % slides.length;
     if (next === current) return;
     slides[current].classList.remove('is-active');
@@ -2869,7 +2885,7 @@ if (MENU_ONLY_MODE) document.querySelectorAll('.hero-cta .btn-primary').forEach(
   const goPrev = () => goTo(current - 1);
 
   function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
-  function startAuto() { if (reduceMotion || document.hidden) return; stopAuto(); timer = setInterval(goNext, AUTO_MS); }
+  function startAuto() { if (!autoReady || reduceMotion || document.hidden) return; stopAuto(); timer = setInterval(goNext, AUTO_MS); }
   function restartAuto() { stopAuto(); startAuto(); }
 
   if (prevBtn) prevBtn.addEventListener('click', () => { goPrev(); restartAuto(); });
@@ -2889,15 +2905,23 @@ if (MENU_ONLY_MODE) document.querySelectorAll('.hero-cta .btn-primary').forEach(
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); else startAuto(); });
 
-  startAuto();
-
-  // Slide 1's photo is preloaded (see <head>) and drawn by plain CSS. Slides 2–3
-  // only get their background-image once the browser is idle (the class below
-  // switches it on in CSS), so they never compete with slide 1 for bandwidth.
-  const loadRestOfSlides = () => wrap.classList.add('is-rest-loaded');
-  if ('requestIdleCallback' in window) requestIdleCallback(loadRestOfSlides, { timeout: 2000 });
-  else setTimeout(loadRestOfSlides, 300);
+  // Slide 1's photo is preloaded (see <head>) and drawn by plain CSS. Slides 2–3 wait for the
+  // page's load event (menu images first), then idle; rotation starts from there.
+  const kick = () => {
+    if (autoReady) return;
+    autoReady = true;
+    const go = () => { loadRestOfSlides(); startAuto(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 300);
+  };
+  if (document.readyState === 'complete') kick(); else addEventListener('load', kick, { once: true });
+  setTimeout(kick, 15000); // a very slow page still rotates eventually
 })();
+
+/* Image cache for repeat visits (sw.js): registered after load, no permission involved.
+   GitHub Pages lets the browser keep files only 10 minutes; the worker keeps menu photos. */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000), { once: true });
+}
 
 /* ---------- UI layer (presentation only — it reads `cart`, it never writes it) ---------- */
 function toggleSearch(force) {

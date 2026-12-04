@@ -43,7 +43,43 @@ async function readStatus(a) {
 }
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (event) => event.waitUntil((async () => {
+  // Old image caches (a new IMG_CACHE name drops every stored photo at once).
+  for (const k of await caches.keys()) if (k.startsWith('marinette-img-') && k !== IMG_CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+/* Menu photos for repeat visits. GitHub Pages lets the browser keep files 10 minutes only, so a
+   returning customer downloaded every photo again. Same-origin images only (never the order
+   server, never the page itself): served from this cache, refreshed in the background at most
+   once a day, so a replaced photo shows from the next visit. */
+const IMG_CACHE = 'marinette-img-v1';
+const IMG_REFRESH_MS = 24 * 60 * 60 * 1000;
+const IMG_PATH = /\/images\/.+\.(webp|png|jpe?g|avif|svg)$/i;
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || !IMG_PATH.test(url.pathname)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(IMG_CACHE);
+    const hit = await cache.match(req, { ignoreSearch: false });
+    const refresh = () => fetch(req).then(async (res) => {
+      if (res.ok && res.type === 'basic') {
+        const headers = new Headers(res.headers);
+        headers.set('x-mstore-cached-at', String(Date.now()));
+        await cache.put(req, new Response(await res.clone().blob(), { status: res.status, statusText: res.statusText, headers }));
+      }
+      return res;
+    });
+    if (hit) {
+      const at = Number(hit.headers.get('x-mstore-cached-at') || 0);
+      if (Date.now() - at > IMG_REFRESH_MS) event.waitUntil(refresh().catch(() => {}));
+      return hit;
+    }
+    try { return await refresh(); } catch (e) { return Response.error(); }
+  })());
+});
 
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
