@@ -1084,6 +1084,45 @@ html.gift-sheet-open{overflow:hidden}
 .ws-others{margin:4px 0 8px;font-size:.84rem;color:var(--ink-2);text-align:center}
 .ws-others[hidden]{display:none}
 .ws-others button{margin:6px 4px 0;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+/* ---------- Order ahead (hero strip) + WhatsApp number at checkout ---------- */
+.hero-footer-bar{row-gap:8px}
+.hero-ahead{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0;color:var(--text-on-dark)}
+.hero-ahead b{font-size:.66rem;font-weight:800;letter-spacing:.16em;color:var(--accent-on-dark);white-space:nowrap}
+.hero-ahead .ha-en{font-size:.8rem;font-weight:600}
+.hero-ahead .ha-ar{font-family:"Tajawal",var(--sans);font-size:.84rem;font-weight:600;color:var(--text-on-dark-2)}
+.wa-field-label{display:flex;align-items:center;gap:6px;margin:var(--s3) 0 var(--s2);font-weight:700;font-size:.86rem;color:var(--ink)}
+.wa-field-label svg{width:16px;height:16px;color:var(--wa)}
+.wa-hint{margin:6px 0 0;color:var(--text-secondary);font-size:.8rem;line-height:1.45}
+.wa-hint span{display:block;font-family:"Tajawal",var(--sans)}
+.wa-ok{display:flex;align-items:flex-start;gap:10px;margin-top:var(--s3);font-size:.84rem;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.4}
+.wa-ok input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--brand-green)}
+.wa-ok span span{display:block;font-family:"Tajawal",var(--sans);font-weight:600;color:var(--text-secondary)}
+
+/* ---------- Welcome popup (eligible first visit; the Club invitation) ----------
+   Built on demand by the script at the end of the page: nothing loads when it is not shown. */
+.welcome{position:fixed;inset:0;z-index:91;display:flex;align-items:flex-end;justify-content:center;padding:var(--s4);padding-bottom:calc(var(--s4) + env(safe-area-inset-bottom));background:rgba(26,33,23,.45);opacity:0;transition:opacity .28s var(--ease)}
+.welcome.show{opacity:1}
+.welcome-card{position:relative;width:100%;max-width:360px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg-secondary);border:1px solid var(--border-gold);border-radius:var(--r-lg);box-shadow:0 24px 60px rgba(18,26,14,.35);text-align:center;transform:translateY(18px);transition:transform .32s var(--ease)}
+.welcome.show .welcome-card{transform:none}
+.welcome-top{position:relative;height:92px;background:var(--brand-green-deep);border-bottom:2px solid var(--brand-gold);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.welcome-img{position:absolute;left:50%;bottom:-48px;width:172px;height:auto;aspect-ratio:360/217;margin-left:-86px;filter:drop-shadow(0 12px 14px rgba(18,26,14,.32))}
+.welcome-body{padding:56px var(--s5) var(--s4)}
+.welcome-kicker{display:block;font-size:.6rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-ink)}
+.welcome-title{margin:6px 0 6px;font-family:var(--serif);font-size:1.55rem;line-height:1.15;color:var(--display)}
+.welcome-msg{margin:0;color:var(--ink-2);font-size:.88rem;line-height:1.5}
+.welcome-msg span{display:block;margin-top:4px;font-family:"Tajawal",var(--sans);font-weight:600}
+.welcome-actions{display:grid;gap:10px;margin-top:var(--s4)}
+.welcome-actions button{width:100%;min-height:48px;font-family:var(--sans);font-size:.84rem;letter-spacing:.08em;cursor:pointer}
+.welcome-actions .btn-primary{box-shadow:0 8px 20px rgba(18,26,14,.18)}
+.welcome-club{border:1px solid var(--brand-green);border-radius:var(--r-pill);background:transparent;color:var(--brand-green-deep);font-weight:800;transition:background .25s,color .25s}
+.welcome-club:hover{background:var(--brand-green-deep);color:var(--brand-cream)}
+.welcome-member{margin-top:var(--s3);background:none;border:0;padding:6px;color:var(--text-muted);font-family:var(--sans);font-size:.76rem;text-decoration:underline;cursor:pointer}
+.welcome-close{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(241,231,213,.32);background:rgba(241,231,213,.12);color:var(--brand-cream);cursor:pointer;z-index:1}
+.welcome-close svg{width:16px;height:16px}
+.welcome-close:hover{background:rgba(241,231,213,.24)}
+.welcome :focus-visible{outline:2px solid var(--brand-gold);outline-offset:2px}
+@media (min-width:640px){.welcome{align-items:center}}
+@media (prefers-reduced-motion:reduce){.welcome,.welcome-card{transition:none}}
 </style>
 </head>
 <body>
@@ -1200,6 +1239,7 @@ html.gift-sheet-open{overflow:hidden}
   </div>
 
   <div class="hero-footer-bar">
+    <p class="hero-ahead"><b>ORDER AHEAD · GET NOTIFIED WHEN READY</b><span class="ha-en">Order from anywhere. We'll let you know when your order is ready for pickup.</span><span class="ha-ar" lang="ar" dir="rtl">اطلب من أي مكان، وهنبلغك أول ما طلبك يجهز للاستلام.</span></p>
     <p class="hero-service">Pickup from Kiosk · Ready Notifications · Campus Delivery Coming Soon</p>
   </div>
 </section>
@@ -1377,8 +1417,11 @@ html.gift-sheet-open{overflow:hidden}
       <label class="field-label" for="customer-name">Your details</label>
       <input id="customer-name" class="text-input" placeholder="Name" autocomplete="name" maxlength="60" aria-describedby="customer-name-error" oninput="setFieldError('customer-name', '')" />
       <p class="field-error" id="customer-name-error" role="alert" hidden></p>
-      <input id="customer-phone" class="text-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Mobile number (e.g. 010 1234 5678)" aria-describedby="customer-phone-error" oninput="setFieldError('customer-phone', '')" />
+      <label class="wa-field-label" for="customer-phone"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>WhatsApp Number <span lang="ar" dir="rtl">رقم الواتساب</span></label>
+      <input id="customer-phone" class="text-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Mobile number (e.g. 010 1234 5678)" aria-describedby="customer-phone-error customer-phone-hint" oninput="setFieldError('customer-phone', '')" />
       <p class="field-error" id="customer-phone-error" role="alert" hidden></p>
+      <p class="wa-hint" id="customer-phone-hint">We'll use this number to contact you when your order is ready for pickup.<span lang="ar" dir="rtl">هنستخدم الرقم ده عشان نبلغك أول ما طلبك يجهز للاستلام.</span></p>
+      <label class="wa-ok"><input type="checkbox" id="customer-whatsapp" /><span>This number can receive WhatsApp messages<span lang="ar" dir="rtl">الرقم ده عليه واتساب</span></span></label>
       <div id="location-field">
         <input id="customer-address" class="text-input" dir="ltr" placeholder="Campus location — e.g. building, floor or landmark" />
       </div>
@@ -3296,6 +3339,7 @@ function initClub(rpc) {
     } catch (e) { club.loadError = true; /* offline: keep the last card */ }
     if (clubIsOpen()) renderClub();
     renderCart();
+    window.dispatchEvent(new Event('marinette:club-status'));
   }
   async function clubJoin() {
     // Synchronous guard first: a double tap sends one request (the request id below also makes a
@@ -3574,6 +3618,9 @@ if (!WEB_ORDERS && MENU_FEED) {
     try {
       // Cash at Counter or InstaPay: nothing is paid online; the cashier collects and confirms.
       const order = { name, phone, note, items, payment: paymentMethod === 'instapay' ? 'instapay' : 'cash', expected_total: expected.toFixed(2) };
+      // P49: the customer confirmed the number has WhatsApp (the ready message is sent by hand from the kiosk).
+      const wa = document.getElementById('customer-whatsapp');
+      order.whatsapp = !!(wa && wa.checked);
       // P41e: the Club card is this browser's member token (never the phone); the gift, if chosen.
       if (clubToken()) order.member_token = clubToken();
       if (clubChosen()) order.club_gift = { slot: club.chosenGift };
@@ -3847,6 +3894,123 @@ if (!WEB_ORDERS && MENU_FEED) {
   // A submitted order keeps its number across reloads.
   const a = readJson(ACTIVE_KEY);
   if (a && !a.ended && Date.now() - a.at < 24 * 3600e3) showStatus();
+})();
+</script>
+<script>
+/* ============ Welcome popup: an eligible visitor's first visit; the Marinette Club invitation ============
+   * Membership comes from the server: the Club's own club_status call (made once at load, shared
+     here through 'marinette:club-status'). A verified member is never invited; a card that cannot
+     be verified (offline) is not invited either. No request of its own.
+   * Browser storage holds the display schedule only: closed → not again this session and not for
+     15 days. Joining the Club makes the server say "member" from then on (permanent).
+   * Built on demand (no markup, image or work when it is not shown); never over an open cart,
+     product, Club page or order status. */
+(function () {
+  if (!WEB_ORDERS && !MENU_FEED) return;              // no Club server: nothing to invite to
+  const KEY = 'marinette.welcome.v1';                 // { snoozeUntil }: the schedule, never membership
+  const SKEY = 'marinette.welcome.session';
+  const SNOOZE = 15 * 864e5;
+  const store = name => { try { return window[name]; } catch (e) { return null; } };
+  const ls = store('localStorage'), ss = store('sessionStorage');
+  function due() {
+    try {
+      if (ss && ss.getItem(SKEY)) return false;
+      const v = JSON.parse((ls && ls.getItem(KEY)) || 'null');
+      const left = v && typeof v.snoozeUntil === 'number' ? v.snoozeUntil - Date.now() : 0;
+      return !(left > 0 && left <= SNOOZE);           // a clock set far ahead never hides it forever
+    } catch (e) { return true; }
+  }
+  function snooze() {
+    try { if (ss) ss.setItem(SKEY, '1'); } catch (e) {}
+    try { if (ls) ls.setItem(KEY, JSON.stringify({ snoozeUntil: Date.now() + SNOOZE })); } catch (e) {}
+  }
+  if (!due()) return;
+
+  let decided = false, tries = 0, root = null, lastFocus = null;
+  function decide(force) {
+    if (decided) return;
+    const st = club.status;
+    if (st && st.member === true) { decided = true; return; }        // a member (server-verified)
+    if (!club.loaded && !club.loadError && !force) return;            // wait for the server's answer
+    if (!club.loaded && clubToken()) { decided = true; return; }      // a card we could not verify: don't invite
+    decided = true;
+    later(show, 1200);
+  }
+  function later(fn, ms) { setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : fn()), ms); }
+  function busy() {
+    const open = id => { const el = document.getElementById(id); return el && el.classList.contains('open'); };
+    const ws = document.getElementById('web-status');
+    return clubIsOpen() || location.hash === '#club' || open('cart-drawer') || open('pdetail')
+      || (ws && !ws.hidden) || document.documentElement.classList.contains('gift-sheet-open');
+  }
+  const X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function show() {
+    if (!due()) return;
+    if (club.status && club.status.member === true) return;
+    if (busy()) { if (++tries < 8) setTimeout(show, 5000); return; }  // later this visit, if the page frees up
+    lastFocus = document.activeElement;
+    root = document.createElement('div');
+    root.className = 'welcome';
+    root.innerHTML = '<div class="welcome-card ltr" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-msg">'
+      + '<div class="welcome-top">'
+      + '<img class="welcome-img" src="images/welcome/croissant-360.webp" width="360" height="217" alt="A golden butter croissant" decoding="async">'
+      + '<button type="button" class="welcome-close" data-w="close" aria-label="Close">' + X_SVG + '</button></div>'
+      + '<div class="welcome-body"><span class="welcome-kicker">Marinette French Bakery</span>'
+      + '<h2 class="welcome-title" id="welcome-title">Welcome to Marinette</h2>'
+      + '<p class="welcome-msg" id="welcome-msg">Fresh French pastries, baked every day. Order ahead and pick up when it\'s ready.'
+      + '<span lang="ar" dir="rtl">مخبوزات فرنساوي طازة كل يوم. اطلب من أي مكان واستلم أول ما طلبك يجهز.</span></p>'
+      + '<div class="welcome-actions"><button type="button" class="btn-primary" data-w="order">ORDER NOW</button>'
+      + '<button type="button" class="welcome-club" data-w="club">JOIN MARINETTE CLUB</button></div>'
+      + '<button type="button" class="welcome-member" data-w="member">Already a member? Open your card</button></div></div>';
+    document.body.appendChild(root);
+    root.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(() => { root.classList.add('show'); const b = root.querySelector('[data-w="order"]'); if (b) b.focus({ preventScroll: true }); });
+  }
+  function close(after) {
+    if (!root) return;
+    snooze();
+    const el = root; root = null;
+    document.removeEventListener('keydown', onKey, true);
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 300);
+    if (after) after();
+    else if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function toMenu() {
+    if (clubIsOpen()) closeClub();
+    history.replaceState(null, '', '#catnav');
+    const m = document.getElementById('catnav');
+    if (m) m.scrollIntoView({ behavior: 'smooth' });
+  }
+  function toClub() {
+    history.replaceState(null, '', '#club');
+    openClub();
+    // The Club's Join button (the page is drawn again when its status arrives: focus it then too).
+    const focusJoin = () => { const j = document.getElementById('club-join'); if (j && clubIsOpen()) j.focus({ preventScroll: true }); };
+    focusJoin();
+    window.addEventListener('marinette:club-status', () => setTimeout(focusJoin, 0), { once: true });
+  }
+  function onClick(e) {
+    const t = e.target.closest('[data-w]');
+    if (!t) { if (e.target === root) close(); return; }                // the dimmed area closes it
+    const w = t.dataset.w;
+    if (w === 'order') close(toMenu);
+    else if (w === 'club' || w === 'member') close(toClub);
+    else close();
+  }
+  function onKey(e) {
+    if (!root) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;                                        // keep focus inside
+    const f = [...root.querySelectorAll('button')];
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  window.addEventListener('marinette:club-status', () => decide(false));
+  decide(false);
+  setTimeout(() => decide(true), 10000);                               // no answer at all: guests only
 })();
 </script>
 </body>
